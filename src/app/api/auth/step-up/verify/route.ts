@@ -5,7 +5,6 @@ import { assertCsrf } from "@/server/auth/cookies";
 import { verifyOtp } from "@/server/auth/otp";
 import { markStepUp } from "@/server/auth/sessions";
 import { STEP_UP_TTL_MS } from "@/domain/auth";
-
 const schema = z.object({
   challengeId: z.string().min(3).max(80),
   code: z.string().regex(/^\d{6}$/),
@@ -26,7 +25,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid or expired code" }, { status: 401 });
   }
 
-  await markStepUp(auth.session.id, STEP_UP_TTL_MS);
+  await markStepUp(auth.session.id, STEP_UP_TTL_MS, "OTP");
   return NextResponse.json({
     ok: true,
     stepUpUntil: new Date(Date.now() + STEP_UP_TTL_MS).toISOString(),

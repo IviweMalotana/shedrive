@@ -28,10 +28,10 @@ export interface OtpRequestResult {
 export async function requestOtp(input: OtpRequestInput): Promise<OtpRequestResult> {
   const phone = normalisePhone(input.phone);
 
-  const phoneLimit = rateLimit(`otp:phone:${phone}`, 5, 60 * 60_000);
+  const phoneLimit = await rateLimit(`otp:phone:${phone}`, 5, 60 * 60_000);
   if (!phoneLimit.ok) throw new RateLimitError(phoneLimit.retryAfterMs);
   if (input.ip) {
-    const ipLimit = rateLimit(`otp:ip:${input.ip}`, 20, 60 * 60_000);
+    const ipLimit = await rateLimit(`otp:ip:${input.ip}`, 20, 60 * 60_000);
     if (!ipLimit.ok) throw new RateLimitError(ipLimit.retryAfterMs);
   }
 

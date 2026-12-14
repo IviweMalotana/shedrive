@@ -17,7 +17,8 @@ custodies cash deals; a partner bank finances and pays on financed deals.
 ```bash
 npm install
 npm run dev          # http://localhost:3000
-npm test             # domain, persistence and adapter tests
+npm test             # domain, persistence, auth, storage and adapter tests
+npm run test:e2e     # Chromium E2E (run: npx playwright install chromium)
 npm run typecheck
 ```
 
@@ -94,7 +95,7 @@ Design rules the code enforces:
 | Database | `MemoryRepo` + seed | `PostgresRepo` when `DATABASE_URL` is set |
 | KYC | `MockKycProvider` | `SmileIdProvider` (`KYC_PROVIDER=smileid`) |
 | Vehicle data | `MockVehicleDataProvider` | `HttpVehicleDataProvider` (`VEHICLE_DATA_PROVIDER=http`) |
-| Attorney escrow | `MockAttorneyEscrow` | Contract defined, implementation pending |
+| Attorney escrow | `MockAttorneyEscrow` | `HttpAttorneyEscrow` (`ESCROW_MODE=http`) |
 | Bank finance | `MockFinancePartner` | Contract defined, implementation pending |
 | Notifications | `ConsoleNotificationService` | Twilio/Infobip, Postmark/SendGrid |
 
@@ -120,7 +121,8 @@ sandbox — no credentials are present in this environment.
   document deletion. The demo cookie switcher is gone.
 - **Documents:** AES-256-GCM envelope encryption, malware scanning before encryption, MIME/magic
   validation, access checks, audit on every read, and retention (5 years for FICA/KYC/DEAL, legal
-  hold overrides).
+  hold overrides). Local disk or S3-compatible storage; daily retention sweep.
+- **Escrow:** the firm contract adapter, signed webhooks, and deal status updates.
 
 Design, flow, threat model and the production checklist: `docs/security.md`.
 

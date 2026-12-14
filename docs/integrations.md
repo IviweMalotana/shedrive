@@ -7,7 +7,7 @@ vendor SDK. Selecting a real provider is an environment change, not a code chang
 | --- | --- | --- | --- |
 | KYC | `MockKycProvider` | `SmileIdProvider` | Local conformance server (signature + mapping) |
 | Vehicle data | `MockVehicleDataProvider` | `HttpVehicleDataProvider` | Local conformance server (auth + contract) |
-| Attorney escrow | `MockAttorneyEscrow` | Not yet built | Contract defined |
+| Attorney escrow | `MockAttorneyEscrow` | `HttpAttorneyEscrow` | Local conformance server (contract + webhook HMAC) |
 | Bank finance | `MockFinancePartner` | Not yet built | Contract defined |
 | Notifications | `ConsoleNotificationService` | Not yet built | Contract defined |
 
@@ -82,6 +82,47 @@ uses `timingSafeEqual`. Use the raw request body, not a re-serialised object.
 7. Rate limits and IP allowlisting.
 
 Treat the code as the client half of a contract; the sandbox is the other half.
+
+---
+
+## Attorney escrow
+
+### Environment
+
+```bash
+ESCROW_MODE=http
+ESCROW_BASE_URL=https://...
+ESCROW_API_KEY=...
+ESCROW_WEBHOOK_SECRET=...
+```
+
+### Contract
+
+| Method | Path | Body | Returns |
+| --- | --- | --- | --- |
+| POST | `/matters` | `{ dealId, buyerName, sellerName, amountCents }` | `{ matterId, status, attorneyFirm, lpcNumber, trustAccountRef, conditions }` |
+| POST | `/matters/:id/funds` | `{}` | matter |
+| POST | `/matters/:id/release` | `{ beneficiaryRef }` | matter |
+| POST | `/matters/:id/refund` | `{}` | matter |
+| GET | `/matters/:id` | — | matter |
+
+Status values: `MATTER_OPENED`, `AWAITING_FUNDS`, `FUNDS_IN_TRUST`, `RELEASE_INSTRUCTED`,
+`RELEASED`, `REFUNDED`, `ON_HOLD`.
+
+### Webhook
+
+`POST /api/webhooks/escrow`, header `x-escrow-signature` = HMAC-SHA256 hex of the raw body using
+`ESCROW_WEBHOOK_SECRET`. Events: `matter.opened`, `funds.received`, `funds.released`,
+`funds.refunded`, `dispute.opened`. The handler updates the deal's escrow status and appends an
+audit entry.
+
+### Confirm with the firm
+
+1. Whether their system exposes a matter API at all, or only email/portal.
+2. Exact status names and who is allowed to instruct release.
+3. Whether the webhook is signed and with what secret/algorithm.
+4. Release turnaround and cut-off times.
+5. Substitution and continuity if the firm or relationship ends.
 
 ---
 

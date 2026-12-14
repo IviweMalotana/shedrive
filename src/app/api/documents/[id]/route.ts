@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAuth } from "@/server/auth/guard";
 import { assertCsrf } from "@/server/auth/cookies";
-import { isStepUp } from "@/server/auth/sessions";
+import { stepUpSatisfies } from "@/domain/auth";
 import { DocumentError, deleteDocument } from "@/server/storage/service";
 
 export async function DELETE(
@@ -13,7 +13,7 @@ export async function DELETE(
   if (!assertCsrf(request)) {
     return NextResponse.json({ error: "CSRF check failed" }, { status: 403 });
   }
-  if (!isStepUp(auth.session)) {
+  if (!stepUpSatisfies(auth.session, "ANY")) {
     return NextResponse.json(
       { code: "STEP_UP_REQUIRED", error: "Confirm your identity to delete a document" },
       { status: 403 },

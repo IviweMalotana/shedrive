@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getAuth } from "@/server/auth/guard";
 import { assertCsrf } from "@/server/auth/cookies";
-import { isStepUp } from "@/server/auth/sessions";
+import { isStepUp, requiredStepUpFor } from "@/server/auth/sessions";import { stepUpSatisfies } from "@/domain/auth";
 import { advanceDeal, type ActorRole } from "@/server/services/deals";
 import { DEAL_STATES } from "@/domain/deal";
 import type { DealState } from "@/domain/types";
@@ -36,9 +36,17 @@ export async function POST(
   }
 
   const needsStepUp = parsed.data.to === "FUNDS_RELEASED" || parsed.data.to === "REFUNDED";
-  if (needsStepUp && !isStepUp(auth.session)) {
+  const required = await requiredStepUpFor(auth.user);
+  if (needsStepUp && !stepUpSatisfies(auth.session, required)) {
     return NextResponse.json(
-      { code: "STEP_UP_REQUIRED", error: "Confirm your identity to move money" },
+      {
+        code: "STEP_UP_REQUIRED",
+        required,
+        error:
+          required === "PASSKEY"
+            ? "Confirm with your passkey to move money"
+            : "Confirm your identity to move money",
+      },
       { status: 403 },
     );
   }

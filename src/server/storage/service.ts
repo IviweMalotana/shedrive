@@ -5,6 +5,7 @@ import type { Db } from "@/server/repo/types";
 import type { DocumentRecord, DocumentType, RetentionClass, User } from "@/domain/types";
 import { decryptDocument, documentKek, encryptDocument } from "./crypto";
 import { LocalBlobStore, type BlobStore } from "./local";
+import { S3BlobStore } from "./s3";
 import { malwareScanner } from "./scanner";
 import { defaultRetentionClass, isDeletable, retentionUntil } from "./retention";
 
@@ -43,9 +44,26 @@ function sanitiseFilename(name: string): string {
 
 let store: BlobStore | null = null;
 
+function requiredEnv(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} is required when DOCUMENT_STORAGE=s3`);
+  return value;
+}
+
 export function blobStore(): BlobStore {
   if (!store) {
-    store = new LocalBlobStore(process.env.DOCUMENT_STORAGE_DIR ?? ".data/documents");
+    if (process.env.DOCUMENT_STORAGE === "s3") {
+      store = new S3BlobStore({
+        bucket: requiredEnv("S3_BUCKET"),
+        region: process.env.S3_REGION ?? "auto",
+        endpoint: requiredEnv("S3_ENDPOINT"),
+        accessKeyId: requiredEnv("S3_ACCESS_KEY_ID"),
+        secretAccessKey: requiredEnv("S3_SECRET_ACCESS_KEY"),
+        forcePathStyle: process.env.S3_FORCE_PATH_STYLE !== "false",
+      });
+    } else {
+      store = new LocalBlobStore(process.env.DOCUMENT_STORAGE_DIR ?? ".data/documents");
+    }
   }
   return store;
 }

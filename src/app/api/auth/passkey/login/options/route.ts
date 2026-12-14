@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Enter a phone number" }, { status: 400 });
 
-  const limit = rateLimit(`passkey:${parsed.data.phone}:${clientIp(request)}`, 10, 15 * 60_000);
+  const limit = await rateLimit(`passkey:${parsed.data.phone}:${clientIp(request)}`, 10, 15 * 60_000);
   if (!limit.ok) {
     return NextResponse.json({ error: "Too many attempts" }, { status: 429 });
   }

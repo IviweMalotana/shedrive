@@ -55,11 +55,36 @@ export async function revokeSession(sessionId: string): Promise<void> {
   await repo.update("sessions", sessionId, { revokedAt: new Date().toISOString() });
 }
 
-export async function markStepUp(sessionId: string, ttlMs: number): Promise<void> {
+export async function markStepUp(
+  sessionId: string,
+  ttlMs: number,
+  method: "OTP" | "PASSKEY",
+): Promise<void> {
   const repo = await getRepo();
   await repo.update("sessions", sessionId, {
     stepUpUntil: new Date(Date.now() + ttlMs).toISOString(),
+    stepUpMethod: method,
   });
+}
+
+export async function userHasPasskey(userId: string): Promise<boolean> {
+  const repo = await getRepo();
+  const db = await repo.loadAll();
+  return db.passkeyCredentials.some((credential) => credential.userId === userId);
+}
+
+/**
+ * Admins and attorneys must use a passkey for step-up once they have enrolled
+ * one; SMS alone is not enough for privileged money actions.
+ */
+export async function requiredStepUpFor(user: {
+  id: string;
+  role: string;
+}): Promise<"ANY" | "PASSKEY"> {
+  if (user.role === "ADMIN" || user.role === "ATTORNEY") {
+    return (await userHasPasskey(user.id)) ? "PASSKEY" : "ANY";
+  }
+  return "ANY";
 }
 
 export function isStepUp(session: Session, now = Date.now()): boolean {

@@ -8,9 +8,11 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/domain/escrow.test.ts src/domain/risk.test.ts src/domain/gates.test.ts src/server/repo/postgres.test.ts src/server/adapters/adapters.test.ts src/server/auth/auth.test.ts src/server/storage/storage.test.ts",
+    "test": "tsx --test src/domain/escrow.test.ts src/domain/risk.test.ts src/domain/gates.test.ts src/server/repo/postgres.test.ts src/server/adapters/adapters.test.ts src/server/adapters/escrowHttp.test.ts src/server/auth/auth.test.ts src/server/storage/storage.test.ts src/server/storage/retentionJob.test.ts src/server/storage/s3.test.ts",
     "seed": "tsx scripts/seed.ts",
-    "db:migrate": "tsx scripts/migrate.ts"
+    "db:migrate": "tsx scripts/migrate.ts",
+    "retention:sweep": "tsx scripts/retention-sweep.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.3.0",
@@ -27,6 +29,7 @@
     "@types/pg": "^8.11.10",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@playwright/test": "^1.49.1",
     "tsx": "^4.19.2",
     "typescript": "^5.7.3"
   }

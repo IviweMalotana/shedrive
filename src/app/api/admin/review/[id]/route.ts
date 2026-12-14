@@ -4,7 +4,8 @@ import { getRepo } from "@/server/repo";
 import { recordAudit } from "@/server/repo/audit";
 import { getAuth } from "@/server/auth/guard";
 import { assertCsrf } from "@/server/auth/cookies";
-import { isStepUp } from "@/server/auth/sessions";
+import { requiredStepUpFor } from "@/server/auth/sessions";
+import { stepUpSatisfies } from "@/domain/auth";
 
 const schema = z.object({
   decision: z.enum(["ALLOW", "REVIEW", "BLOCK"]),
@@ -29,9 +30,17 @@ export async function POST(
   if (!assertCsrf(request)) {
     return NextResponse.json({ error: "CSRF check failed" }, { status: 403 });
   }
-  if (!isStepUp(auth.session)) {
+  const required = await requiredStepUpFor(auth.user);
+  if (!stepUpSatisfies(auth.session, required)) {
     return NextResponse.json(
-      { code: "STEP_UP_REQUIRED", error: "Confirm your identity to review this case" },
+      {
+        code: "STEP_UP_REQUIRED",
+        required,
+        error:
+          required === "PASSKEY"
+            ? "Confirm with your passkey to review this case"
+            : "Confirm your identity to review this case",
+      },
       { status: 403 },
     );
   }

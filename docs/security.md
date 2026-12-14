@@ -19,9 +19,11 @@ plaintext.**
 | Session storage | Only `sha256(token)` is stored, so a database leak does not leak sessions |
 | Session lifetime | 7 days, revocable server-side |
 | CSRF | Double-submit cookie (`sd_csrf`) plus `x-csrf-token` header on every mutation |
-| Step-up | Fresh OTP grants a 10-minute window tied to the session |
+| Step-up | Fresh OTP or passkey grants a 10-minute window tied to the session |
+| Privileged step-up | Admins and attorneys must use a passkey once they have enrolled one |
 | Passkeys | WebAuthn via `@simplewebauthn/server`; discoverable credentials, user verification required |
 | Origin check | Auth endpoints reject cross-origin requests outside the allowlist |
+| Rate limits | In-process by default; Upstash Redis REST when configured |
 
 ### Step-up policy
 
@@ -32,11 +34,12 @@ These actions require a step-up grant (`session.stepUpUntil > now`):
 - overriding a risk decision (admin review)
 - deleting a document
 
-The API returns `403 { code: "STEP_UP_REQUIRED" }`. The client redirects to `/step-up`, which
-sends a fresh OTP, marks the session, and returns the user to the action.
+If the user is an **admin or attorney and has enrolled a passkey**, the grant must be a passkey
+grant; SMS alone is refused. This closes the SIM-swap-plus-stolen-cookie path for privileged roles.
 
-This matters because a stolen session cookie is not enough to move money. The attacker also needs
-the phone.
+The API returns `403 { code: "STEP_UP_REQUIRED", required: "ANY" | "PASSKEY" }`. The client
+redirects to `/step-up`, which offers both an OTP and a passkey, marks the session, and returns the
+user to the action.
 
 ### Flow
 
@@ -50,6 +53,8 @@ POST /api/auth/passkey/login/options { phone } -> request options
 POST /api/auth/passkey/login/verify           -> session
 POST /api/auth/step-up/request                -> { challengeId, devCode? }
 POST /api/auth/step-up/verify                 -> { stepUpUntil }
+POST /api/auth/step-up/passkey/options        -> assertion options
+POST /api/auth/step-up/passkey/verify         -> { stepUpUntil, method: "PASSKEY" }
 POST /api/auth/logout                         -> revokes and clears
 GET  /api/auth/me                             -> user + step-up state
 ```
@@ -76,8 +81,8 @@ updates the signature counter to detect cloned authenticators.
 
 ### Deliberate limitations (fix before scale)
 
-1. **Rate limits are in-process.** One instance is fine. Multiple instances need Redis or an edge
-   limiter. The interface in `src/server/auth/rateLimit.ts` can stay the same.
+1. **Rate limits fall back to memory.** Shared limiting requires `UPSTASH_REDIS_REST_URL` and
+   `UPSTASH_REDIS_REST_TOKEN`. If Redis is unreachable the limiter fails open to memory; monitor it.
 2. **No session rotation on step-up.** Rotating the session ID after a privilege change would
    harden against fixation.
 3. **No device binding.** A session is not tied to a device fingerprint. The cookie attributes and
@@ -86,8 +91,8 @@ updates the signature counter to detect cloned authenticators.
    recovery flow before launch.
 5. **No session management UI.** Users cannot list and revoke other sessions yet.
 6. **Admin roles are seed data.** Replace with a role table and audited role changes.
-7. **Passkey E2E is not automated.** Options generation and the full flow are wired, but a real
-   authenticator is needed. Add a Playwright virtual authenticator before launch.
+7. **Passkey E2E needs a browser.** The Playwright suite uses a Chromium virtual authenticator;
+   run `npm run test:e2e` in CI with browsers installed.
 8. **SMS is a console adapter by default.** Set `SMS_HTTP_URL`/`SMS_HTTP_API_KEY` for a real
    provider. SMS is still phishable; passkeys should be the default for high-value users.
 
@@ -132,14 +137,14 @@ insert fails, the blob is deleted.
 
 ### Production requirements
 
-1. **Use object storage, not local disk.** Implement `BlobStore` against S3/R2/GCS with SSE-KMS,
-   versioning and object lock. The interface is in `src/server/storage/local.ts`.
+1. **Use object storage.** `S3BlobStore` supports AWS S3, Cloudflare R2 and MinIO with SigV4. Set
+   `DOCUMENT_STORAGE=s3` and configure the bucket with SSE-KMS, versioning and object lock.
 2. **Put the KEK in a KMS/HSM.** `DOCUMENT_ENCRYPTION_KEY` is acceptable for staging, not for
    production. Envelope encryption means you can rotate the KEK by rewrapping data keys.
 3. **Real malware scanning.** Point `MALWARE_SCANNER=http` at ClamAV REST, a cloud malware-scanning
    service, or an S3 scanning pipeline. The mock only detects EICAR.
-4. **Run retention sweeps.** `isDeletable` is implemented, but nothing schedules it. Add a daily job
-   that deletes eligible blobs, with a dry-run mode and an audit summary.
+4. **Run retention sweeps.** `npm run retention:sweep` and `GET /api/cron/retention` are
+   implemented (Bearer `CRON_SECRET`). Schedule daily; run `--dry-run` first and monitor deletions.
 5. **Backups and legal hold.** Backups must respect deletion; a legal hold must survive restores.
 6. **Virus-scanning of downloads.** Consider re-scanning on read for documents uploaded before a
    scanner update.
@@ -161,6 +166,30 @@ insert fails, the blob is deleted.
 - retention blocks deletion until expiry;
 - legal hold overrides expiry;
 - the retention boundary is computed correctly.
+
+`src/server/storage/retentionJob.test.ts` proves:
+
+- a dry run reports eligible documents without deleting;
+- the sweep deletes expired documents and their blobs;
+- fresh documents and legal holds are skipped.
+
+`src/server/storage/s3.test.ts` proves:
+
+- SigV4 headers are produced and the payload hash matches;
+- put/get/exists/delete round-trip through an S3-compatible endpoint.
+
+`src/server/adapters/escrowHttp.test.ts` proves:
+
+- the firm contract (open, confirm funds, release) is called correctly;
+- webhook HMAC signatures accept the right body and reject a changed one.
+
+`e2e/auth.spec.ts` proves in Chromium:
+
+- OTP sign-in and sign-out;
+- protected routes redirect;
+- escrow release requires step-up, then succeeds;
+- document upload is scanned and encrypted;
+- passkey registration works with a virtual authenticator.
 
 `src/server/auth/auth.test.ts` proves:
 

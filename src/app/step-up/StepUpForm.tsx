@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { startAuthentication } from "@simplewebauthn/browser";
 import { csrfHeaders } from "@/lib/csrf";
 
 function nextPath(): string {
@@ -57,6 +58,39 @@ export default function StepUpForm() {
     }
   }
 
+  async function passkey() {
+    setBusy("passkey");
+    setError(null);
+    try {
+      const optionsRes = await fetch("/api/auth/step-up/passkey/options", {
+        method: "POST",
+        headers: { "content-type": "application/json", ...csrfHeaders() },
+        body: "{}",
+      });
+      const options = await optionsRes.json();
+      if (!optionsRes.ok) {
+        setError(options.error ?? "No passkey available");
+        return;
+      }
+      const assertion = await startAuthentication({ optionsJSON: options.options });
+      const verifyRes = await fetch("/api/auth/step-up/passkey/verify", {
+        method: "POST",
+        headers: { "content-type": "application/json", ...csrfHeaders() },
+        body: JSON.stringify({ challengeId: options.challengeId, response: assertion }),
+      });
+      const data = await verifyRes.json();
+      if (!verifyRes.ok) {
+        setError(data.error ?? "Passkey check failed");
+        return;
+      }
+      window.location.href = nextPath();
+    } catch {
+      setError("Passkey check was cancelled or is not available on this device");
+    } finally {
+      setBusy(null);
+    }
+  }
+
   return (
     <div className="narrow section">
       <p className="eyebrow">Security check</p>
@@ -105,6 +139,14 @@ export default function StepUpForm() {
         {error && (
           <p style={{ color: "var(--danger)", marginTop: 16, marginBottom: 0 }}>{error}</p>
         )}
+
+        <div className="divider" />
+        <button className="btn" onClick={passkey} disabled={busy !== null}>
+          {busy === "passkey" ? "Waiting for your device…" : "Use a passkey"}
+        </button>
+        <p className="small muted" style={{ marginTop: 10, marginBottom: 0 }}>
+          Admins and attorneys with a passkey must use it for money actions.
+        </p>
       </div>
     </div>
   );

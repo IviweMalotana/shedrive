@@ -11,7 +11,7 @@ import {
 } from "./sessions";
 import { resetRepo } from "@/server/repo";
 import { resetRateLimits } from "./rateLimit";
-import { STEP_UP_TTL_MS } from "@/domain/auth";
+import { STEP_UP_TTL_MS, stepUpSatisfies } from "@/domain/auth";
 
 beforeEach(() => {
   delete process.env.DATABASE_URL;
@@ -85,12 +85,28 @@ test("sessions resolve, revoke and carry step-up grants", async () => {
   assert.equal(context?.user.id, "usr_thandi");
   assert.equal(isStepUp(context!.session), false);
 
-  await markStepUp(created.session.id, STEP_UP_TTL_MS);
+  await markStepUp(created.session.id, STEP_UP_TTL_MS, "OTP");
   const stepped = await getSessionWithUser(created.token);
   assert.equal(isStepUp(stepped!.session), true);
 
   await revokeSession(created.session.id);
   assert.equal(await getSessionWithUser(created.token), null);
+});
+
+test("passkey grants are required for privileged step-up", () => {
+  const future = new Date(Date.now() + 60_000).toISOString();
+  const past = new Date(Date.now() - 1_000).toISOString();
+
+  assert.equal(stepUpSatisfies({ stepUpUntil: future, stepUpMethod: "OTP" }, "PASSKEY"), false);
+  assert.equal(
+    stepUpSatisfies({ stepUpUntil: future, stepUpMethod: "PASSKEY" }, "PASSKEY"),
+    true,
+  );
+  assert.equal(stepUpSatisfies({ stepUpUntil: future, stepUpMethod: "OTP" }, "ANY"), true);
+  assert.equal(
+    stepUpSatisfies({ stepUpUntil: past, stepUpMethod: "PASSKEY" }, "ANY"),
+    false,
+  );
 });
 
 test("unknown phone numbers get a challenge but cannot sign in", async () => {
