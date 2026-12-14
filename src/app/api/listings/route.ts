@@ -5,8 +5,9 @@ import { listLiveListings } from "@/server/services/catalog";
 import { createListing } from "@/server/services/listings";
 
 export async function GET() {
+  const listings = await listLiveListings();
   return NextResponse.json({
-    listings: listLiveListings().map((v) => ({
+    listings: listings.map((v) => ({
       id: v.listing.id,
       priceCents: v.listing.askPriceCents,
       vehicle: {

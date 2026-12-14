@@ -2,9 +2,9 @@ import Link from "next/link";
 import { ListingCard } from "@/components/ListingCard";
 import { listLiveListings, stats } from "@/server/services/catalog";
 
-export default function HomePage() {
-  const listings = listLiveListings().slice(0, 3);
-  const s = stats();
+export default async function HomePage() {
+  const listings = (await listLiveListings()).slice(0, 3);
+  const s = await stats();
 
   return (
     <>

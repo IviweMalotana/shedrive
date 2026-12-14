@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { getDb } from "@/server/db";
+import { getRepo } from "@/server/repo";
 import type { User } from "@/domain/types";
 
 /**
@@ -11,7 +11,7 @@ import type { User } from "@/domain/types";
 export async function getSessionUser(): Promise<User> {
   const store = await cookies();
   const id = store.get("demo_user")?.value;
-  const db = getDb();
+  const db = await (await getRepo()).loadAll();
   return (
     db.users.find((u) => u.id === id) ??
     db.users.find((u) => u.id === "usr_thandi") ??

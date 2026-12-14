@@ -3,8 +3,8 @@ import { listLiveListings } from "@/server/services/catalog";
 
 export const metadata = { title: "Browse verified cars" };
 
-export default function BrowsePage() {
-  const listings = listLiveListings();
+export default async function BrowsePage() {
+  const listings = await listLiveListings();
 
   return (
     <div className="container section">

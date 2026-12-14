@@ -1,4 +1,5 @@
-import { getDb } from "@/server/db";
+import { getRepo } from "@/server/repo";
+import type { Db } from "@/server/repo/types";
 import type { Deal, Listing, RiskAssessment, User, Vehicle } from "@/domain/types";
 
 export interface ListingView {
@@ -20,10 +21,11 @@ export function formatKm(km: number): string {
   return `${new Intl.NumberFormat("en-ZA").format(km)} km`;
 }
 
-export function getListingView(id: string): ListingView | null {
-  const db = getDb();
-  const listing = db.listings.find((l) => l.id === id);
-  if (!listing) return null;
+async function loadDb(): Promise<Db> {
+  return (await getRepo()).loadAll();
+}
+
+function viewFrom(db: Db, listing: Listing): ListingView | null {
   const vehicle = db.vehicles.find((v) => v.id === listing.vehicleId);
   const seller = db.users.find((u) => u.id === listing.sellerId);
   if (!vehicle || !seller) return null;
@@ -35,18 +37,27 @@ export function getListingView(id: string): ListingView | null {
   };
 }
 
-export function listLiveListings(): ListingView[] {
-  const db = getDb();
-  return db.listings
-    .filter((l) => l.status === "LIVE")
-    .map((l) => getListingView(l.id))
-    .filter((v): v is ListingView => v !== null)
-    .sort((a, b) => Date.parse(b.listing.publishedAt ?? b.listing.createdAt) -
-      Date.parse(a.listing.publishedAt ?? a.listing.createdAt));
+export async function getListingView(id: string): Promise<ListingView | null> {
+  const db = await loadDb();
+  const listing = db.listings.find((l) => l.id === id);
+  return listing ? viewFrom(db, listing) : null;
 }
 
-export function getDealView(id: string) {
-  const db = getDb();
+export async function listLiveListings(): Promise<ListingView[]> {
+  const db = await loadDb();
+  return db.listings
+    .filter((l) => l.status === "LIVE")
+    .map((l) => viewFrom(db, l))
+    .filter((v): v is ListingView => v !== null)
+    .sort(
+      (a, b) =>
+        Date.parse(b.listing.publishedAt ?? b.listing.createdAt) -
+        Date.parse(a.listing.publishedAt ?? a.listing.createdAt),
+    );
+}
+
+export async function getDealView(id: string) {
+  const db = await loadDb();
   const deal = db.deals.find((d) => d.id === id);
   if (!deal) return null;
   const listing = db.listings.find((l) => l.id === deal.listingId);
@@ -62,8 +73,10 @@ export function getDealView(id: string) {
   return { deal, listing, vehicle, buyer, seller, escrowMatter, risk, dispute };
 }
 
-export function getReviewQueue(): Array<{ risk: RiskAssessment; listing?: Listing; user?: User }> {
-  const db = getDb();
+export async function getReviewQueue(): Promise<
+  Array<{ risk: RiskAssessment; listing?: Listing; user?: User }>
+> {
+  const db = await loadDb();
   return db.riskAssessments
     .filter((r) => r.decision !== "ALLOW")
     .sort((a, b) => b.score - a.score)
@@ -74,8 +87,8 @@ export function getReviewQueue(): Array<{ risk: RiskAssessment; listing?: Listin
     }));
 }
 
-export function stats() {
-  const db = getDb();
+export async function stats() {
+  const db = await loadDb();
   return {
     liveListings: db.listings.filter((l) => l.status === "LIVE").length,
     blocked: db.riskAssessments.filter((r) => r.decision === "BLOCK").length,

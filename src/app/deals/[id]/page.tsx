@@ -2,9 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DealActions } from "@/components/DealActions";
 import { formatZAR, getDealView } from "@/server/services/catalog";
-import { buildGateContext } from "@/server/services/deals";
+import { gateStatusFor } from "@/server/services/deals";
 import { nextHappyPath, GATE_FOR_STATE, TRANSITION_ROLES } from "@/domain/deal";
-import { checkGate } from "@/domain/gates";
 import { getSessionUser } from "@/server/session";
 
 const CASH_PATH = [
@@ -35,7 +34,7 @@ const FINANCE_PATH = [
 
 export default async function DealPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const view = getDealView(id);
+  const view = await getDealView(id);
   if (!view) notFound();
   const { deal, vehicle, buyer, seller, escrowMatter, risk, dispute } = view;
 
@@ -44,9 +43,8 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
   const currentIndex = path.indexOf(deal.state);
   const next = nextHappyPath(deal.state, deal.paymentRoute);
 
-  const gateContext = buildGateContext(deal);
   const nextGate = next ? GATE_FOR_STATE[next] : undefined;
-  const gate = nextGate ? checkGate(nextGate, gateContext) : null;
+  const gate = nextGate ? await gateStatusFor(deal, nextGate) : null;
   const actor = await getSessionUser();
   const permitted = next ? (TRANSITION_ROLES[next] ?? []).includes(actor.role) : false;
 

@@ -14,7 +14,7 @@ export default async function ListingPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const view = getListingView(id);
+  const view = await getListingView(id);
   if (!view) notFound();
   const { listing, vehicle, seller, risk } = view;
 

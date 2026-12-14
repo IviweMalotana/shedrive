@@ -1,5 +1,5 @@
-import { getDb } from "@/server/db";
-import { appendAudit } from "@/server/audit";
+import { getRepo } from "@/server/repo";
+import { recordAudit } from "@/server/repo/audit";
 import { assessRisk, evaluateRules, type RiskContext } from "@/domain/risk";
 import { checkGate } from "@/domain/gates";
 import { vehicleDataProvider } from "@/server/adapters/vehicleData";
@@ -29,7 +29,8 @@ export interface CreateListingResult {
 }
 
 export async function createListing(input: CreateListingInput): Promise<CreateListingResult> {
-  const db = getDb();
+  const repo = await getRepo();
+  const db = await repo.loadAll();
   const seller = db.users.find((u) => u.id === input.sellerId);
   if (!seller) throw new Error("Unknown seller");
 
@@ -157,8 +158,12 @@ export async function createListing(input: CreateListingInput): Promise<CreateLi
   db.listings.push(listing);
   db.riskAssessments.push(risk);
 
-  appendAudit(
-    db.audit,
+  await repo.insert("vehicles", vehicle);
+  await repo.insert("listings", listing);
+  await repo.insert("riskAssessments", risk);
+
+  await recordAudit(
+    repo,
     {
       actorId: seller.id,
       actorRole: "SELLER",

@@ -28,7 +28,7 @@ export async function POST(
   }
 
   const user = await getSessionUser();
-  const { result, deal } = advanceDeal(
+  const { result, deal } = await advanceDeal(
     id,
     parsed.data.to,
     user.id,

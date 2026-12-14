@@ -12,7 +12,7 @@ import type {
   VehicleHistory,
 } from "@/domain/types";
 import type { EscrowMatter, FinanceApplication } from "@/domain/integrations";
-import type { Db } from "./db";
+import type { Db } from "@/server/repo/types";
 import { assessRisk, evaluateRules, type RiskContext } from "@/domain/risk";
 import { appendAudit } from "./audit";
 

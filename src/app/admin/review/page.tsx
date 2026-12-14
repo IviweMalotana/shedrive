@@ -1,13 +1,13 @@
 import { ReviewDecision } from "@/components/ReviewDecision";
 import { getReviewQueue } from "@/server/services/catalog";
-import { getDb } from "@/server/db";
+import { getRepo } from "@/server/repo";
 import { verifyAuditChain } from "@/server/audit";
 
 export const metadata = { title: "Trust & Safety queue" };
 
-export default function AdminReviewPage() {
-  const queue = getReviewQueue();
-  const db = getDb();
+export default async function AdminReviewPage() {
+  const queue = await getReviewQueue();
+  const db = await (await getRepo()).loadAll();
   const chainOk = verifyAuditChain(db.audit);
 
   return (

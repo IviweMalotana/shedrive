@@ -1,6 +1,7 @@
-import { getDb } from "@/server/db";
+import { getRepo } from "@/server/repo";
+import { recordAudit } from "@/server/repo/audit";
+import type { Db } from "@/server/repo/types";
 import { checkGate, GATE_LABELS, type GateContext, type GateResult } from "@/domain/gates";
-import { appendAudit } from "@/server/audit";
 import { transition, type TransitionResult } from "@/domain/deal";
 import type { Deal, DealState } from "@/domain/types";
 
@@ -17,8 +18,7 @@ export function isFunded(state: DealState): boolean {
   return FUNDED_STATES.includes(state);
 }
 
-export function buildGateContext(deal: Deal): GateContext {
-  const db = getDb();
+export function buildGateContext(deal: Deal, db: Db): GateContext {
   const listing = db.listings.find((l) => l.id === deal.listingId);
   const vehicle = listing ? db.vehicles.find((v) => v.id === listing.vehicleId) : undefined;
   const buyer = db.users.find((u) => u.id === deal.buyerId);
@@ -34,8 +34,12 @@ export function buildGateContext(deal: Deal): GateContext {
   const risk = db.riskAssessments.find((r) => r.subjectId === deal.listingId);
 
   const fundsSecured =
-    Boolean(escrow && (escrow.status === "FUNDS_IN_TRUST" || escrow.status === "RELEASE_INSTRUCTED" || escrow.status === "RELEASED")) ||
-    (deal.paymentRoute === "BANK_FINANCE" && Boolean(deal.financeApprovedCents));
+    Boolean(
+      escrow &&
+        (escrow.status === "FUNDS_IN_TRUST" ||
+          escrow.status === "RELEASE_INSTRUCTED" ||
+          escrow.status === "RELEASED"),
+    ) || (deal.paymentRoute === "BANK_FINANCE" && Boolean(deal.financeApprovedCents));
 
   const handoverMs = deal.handoverAt ? Date.now() - Date.parse(deal.handoverAt) : 0;
 
@@ -44,9 +48,11 @@ export function buildGateContext(deal: Deal): GateContext {
       identityVerified: Boolean(buyer?.identityVerifiedAt) && Boolean(seller?.identityVerifiedAt),
       genderVerified: Boolean(buyer?.genderVerifiedAt) && Boolean(seller?.genderVerifiedAt),
       bankVerified:
-        buyerBank?.verificationStatus === "VERIFIED" && sellerBank?.verificationStatus === "VERIFIED",
+        buyerBank?.verificationStatus === "VERIFIED" &&
+        sellerBank?.verificationStatus === "VERIFIED",
       sanctionsClear: Boolean(buyer?.sanctionsClearAt) && Boolean(seller?.sanctionsClearAt),
-      status: buyer?.status === "SUSPENDED" || seller?.status === "SUSPENDED" ? "SUSPENDED" : "ACTIVE",
+      status:
+        buyer?.status === "SUSPENDED" || seller?.status === "SUSPENDED" ? "SUSPENDED" : "ACTIVE",
     },
     vehicle: vehicle
       ? {
@@ -73,18 +79,23 @@ export function buildGateContext(deal: Deal): GateContext {
   };
 }
 
-export function gateStatusFor(deal: Deal, gate: Parameters<typeof checkGate>[0]): GateResult {
-  return checkGate(gate, buildGateContext(deal));
+export async function gateStatusFor(
+  deal: Deal,
+  gate: Parameters<typeof checkGate>[0],
+): Promise<GateResult> {
+  const db = await (await getRepo()).loadAll();
+  return checkGate(gate, buildGateContext(deal, db));
 }
 
-export function advanceDeal(
+export async function advanceDeal(
   dealId: string,
   to: DealState,
   actorId: string,
   actorRole: ActorRole,
   note?: string,
-): { result: TransitionResult; deal?: Deal; gate?: GateResult } {
-  const db = getDb();
+): Promise<{ result: TransitionResult; deal?: Deal; gate?: GateResult }> {
+  const repo = await getRepo();
+  const db = await repo.loadAll();
   const deal = db.deals.find((d) => d.id === dealId);
   if (!deal) {
     return {
@@ -92,7 +103,7 @@ export function advanceDeal(
     };
   }
 
-  const gateContext = buildGateContext(deal);
+  const gateContext = buildGateContext(deal, db);
   const result = transition(deal.state, to, {
     paymentRoute: deal.paymentRoute,
     actorRole,
@@ -122,8 +133,10 @@ export function advanceDeal(
     deal.transferRef = `NATIS-${Date.now().toString(36).toUpperCase()}`;
   }
 
-  appendAudit(
-    db.audit,
+  await repo.update("deals", deal.id, deal as unknown as Record<string, unknown>);
+
+  await recordAudit(
+    repo,
     {
       actorId,
       actorRole,

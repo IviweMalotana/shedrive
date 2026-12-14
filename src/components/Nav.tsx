@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { User } from "@/domain/types";
-import { getDb } from "@/server/db";
+import { getRepo } from "@/server/repo";
 import { DemoSwitcher } from "./DemoSwitcher";
 
-export function Nav({ user }: { user: User }) {
-  const users = getDb().users.map((u) => ({
+export async function Nav({ user }: { user: User }) {
+  const db = await (await getRepo()).loadAll();
+  const users = db.users.map((u) => ({
     id: u.id,
     displayName: u.displayName,
     role: u.role,

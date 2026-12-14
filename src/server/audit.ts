@@ -46,12 +46,7 @@ function hashEvent(e: Omit<AuditEvent, "id" | "payloadHash">): string {
   );
 }
 
-/**
- * Append-only, hash-chained audit entry. Each entry commits to the previous
- * hash, so deleting or editing history breaks the chain and is detectable.
- */
-export function appendAudit(log: AuditEvent[], input: AuditInput, now: string): AuditEvent {
-  const prevHash = log[log.length - 1]?.payloadHash ?? "GENESIS";
+export function buildAuditEvent(prevHash: string, input: AuditInput, now: string): AuditEvent {
   const base = {
     at: now,
     actorId: input.actorId,
@@ -62,11 +57,19 @@ export function appendAudit(log: AuditEvent[], input: AuditInput, now: string): 
     prevHash,
     metadata: input.metadata,
   };
-  const event: AuditEvent = {
-    id: `aud_${sha256(`${now}:${input.entityId}:${log.length}`).slice(0, 16)}`,
+  return {
+    id: `aud_${sha256(`${now}:${input.entityId}:${prevHash}`).slice(0, 16)}`,
     ...base,
     payloadHash: hashEvent(base),
   };
+}
+
+/**
+ * Append-only, hash-chained audit entry. Each entry commits to the previous
+ * hash, so deleting or editing history breaks the chain and is detectable.
+ */
+export function appendAudit(log: AuditEvent[], input: AuditInput, now: string): AuditEvent {
+  const event = buildAuditEvent(log[log.length - 1]?.payloadHash ?? "GENESIS", input, now);
   log.push(event);
   return event;
 }

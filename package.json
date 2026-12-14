@@ -8,17 +8,21 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/domain/escrow.test.ts src/domain/risk.test.ts src/domain/gates.test.ts",
-    "seed": "tsx scripts/seed.ts"
+    "test": "tsx --test src/domain/escrow.test.ts src/domain/risk.test.ts src/domain/gates.test.ts src/server/repo/postgres.test.ts",
+    "seed": "tsx scripts/seed.ts",
+    "db:migrate": "tsx scripts/migrate.ts"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.3.0",
     "next": "latest",
+    "pg": "^8.13.1",
     "react": "latest",
     "react-dom": "latest",
     "zod": "^3.24.1"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",
+    "@types/pg": "^8.11.10",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "tsx": "^4.19.2",
