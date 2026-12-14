@@ -93,7 +93,10 @@ Postgres compiled to WASM, because the development machine has no Postgres or Do
 - insert is an upsert and update merges shallowly;
 - unknown updates fail loudly;
 - the audit chain still verifies after a round trip;
-- the audit table rejects `UPDATE` and `DELETE`.
+- the audit table rejects `UPDATE` and `DELETE`;
+- transactions commit together and roll back together;
+- audit entries written through `recordAudit` stay chained;
+- concurrent audit appends do not fork the chain.
 
 Run:
 
@@ -109,23 +112,27 @@ South African host if data residency requires it).
 
 ## Production hardening still needed
 
-1. **Transactions.** A deal update and its audit entry are two statements. Wrap money-adjacent
-   changes in a transaction and take a row lock (`SELECT ... FOR UPDATE`) so concurrent releases
-   cannot fork the audit chain.
-2. **Audit chain concurrency.** `lastAuditHash()` then `append` is racy under load. Either
-   serialise per deal or move audit writes into a database function.
-3. **Connection pooling.** `PgSql` uses a pool of 10. Size it to the platform, and use a pooler
+1. **Transactions are implemented.** `Repo.transaction()` wraps the business write and its audit
+   entry; `recordAudit` takes a transaction-scoped advisory lock so the read-head + append sequence
+   cannot fork the chain. Nested calls join the outer transaction. See
+   `src/server/repo/postgres.ts` and `src/server/repo/audit.ts`.
+2. **Lock scope.** The audit advisory lock is global. That is correct but will serialise all audit
+   writes under load. If throughput matters, scope it per entity (`hashtext(entityId)`) at the cost
+   of a weaker global order.
+3. **Deadlocks.** Any future multi-row transaction must take locks in a consistent order. Today the
+   only lock is the audit advisory lock.
+4. **Connection pooling.** `PgSql` uses a pool of 10. Size it to the platform, and use a pooler
    (PgBouncer/Prisma Accelerate) for serverless.
-4. **Migrations in CI.** Version them; never rely on `init()` in production.
-5. **Backups and PITR.** Daily backups plus point-in-time recovery. Test a restore.
-6. **Encryption.** TLS in transit; disk encryption at rest; consider column encryption for
+5. **Migrations in CI.** Version them; never rely on `init()` in production.
+6. **Backups and PITR.** Daily backups plus point-in-time recovery. Test a restore.
+7. **Encryption.** TLS in transit; disk encryption at rest; consider column encryption for
    verification references.
-7. **Row-level security.** If you add direct database access for analytics, use RLS and a
+8. **Row-level security.** If you add direct database access for analytics, use RLS and a
    read-only role.
-8. **Data residency.** POPIA s72 applies if you store personal information outside South Africa.
+9. **Data residency.** POPIA s72 applies if you store personal information outside South Africa.
    Choose the region deliberately and document the transfer assessment.
-9. **Retention.** FICA records: five years. Disputes: litigation hold. Implement a retention job.
-10. **PII in logs.** Do not log ID numbers, bank details or document contents. The notification
+10. **Retention.** FICA records: five years. Disputes: litigation hold. Implement a retention job.
+11. **PII in logs.** Do not log ID numbers, bank details or document contents. The notification
     adapter already masks recipients.
 
 ---

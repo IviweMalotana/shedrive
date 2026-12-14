@@ -25,6 +25,30 @@ export class PgSql implements SqlClient {
     await this.pool.query(text);
   }
 
+  async transaction<T>(fn: (tx: SqlClient) => Promise<T>): Promise<T> {
+    const client = await this.pool.connect();
+    const tx: SqlClient = {
+      query: async <R = Record<string, unknown>>(text: string, params?: unknown[]) => {
+        const result = await client.query(text, params);
+        return { rows: result.rows as R[] };
+      },
+      exec: async (text: string) => {
+        await client.query(text);
+      },
+    };
+    try {
+      await client.query("BEGIN");
+      const result = await fn(tx);
+      await client.query("COMMIT");
+      return result;
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
   async close(): Promise<void> {
     await this.pool.end();
   }

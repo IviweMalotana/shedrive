@@ -25,38 +25,51 @@ export async function POST(
   }
 
   const repo = await getRepo();
-  const db = await repo.loadAll();
-  const risk = db.riskAssessments.find((r) => r.id === id);
-  if (!risk) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  const risk = await repo.transaction(async (tx) => {
+    const db = await tx.loadAll();
+    const found = db.riskAssessments.find((r) => r.id === id);
+    if (!found) return null;
 
-  const now = new Date().toISOString();
-  const before = risk.decision;
-  risk.decision = parsed.data.decision;
-  risk.decidedBy = user.id;
-  risk.reviewNote = parsed.data.note;
-  await repo.update("riskAssessments", risk.id, risk as unknown as Record<string, unknown>);
+    const now = new Date().toISOString();
+    const before = found.decision;
+    found.decision = parsed.data.decision;
+    found.decidedBy = user.id;
+    found.reviewNote = parsed.data.note;
+    await tx.update(
+      "riskAssessments",
+      found.id,
+      found as unknown as Record<string, unknown>,
+    );
 
-  if (parsed.data.decision === "ALLOW") {
-    const listing = db.listings.find((l) => l.id === risk.subjectId);
-    if (listing && listing.status === "PENDING_REVIEW") {
-      listing.status = "LIVE";
-      listing.publishedAt = now;
-      await repo.update("listings", listing.id, listing as unknown as Record<string, unknown>);
+    if (parsed.data.decision === "ALLOW") {
+      const listing = db.listings.find((l) => l.id === found.subjectId);
+      if (listing && listing.status === "PENDING_REVIEW") {
+        listing.status = "LIVE";
+        listing.publishedAt = now;
+        await tx.update(
+          "listings",
+          listing.id,
+          listing as unknown as Record<string, unknown>,
+        );
+      }
     }
-  }
 
-  await recordAudit(
-    repo,
-    {
-      actorId: user.id,
-      actorRole: "ADMIN",
-      action: "RISK_REVIEW_DECISION",
-      entityType: "RISK_ASSESSMENT",
-      entityId: risk.id,
-      metadata: { before, after: parsed.data.decision, note: parsed.data.note },
-    },
-    now,
-  );
+    await recordAudit(
+      tx,
+      {
+        actorId: user.id,
+        actorRole: "ADMIN",
+        action: "RISK_REVIEW_DECISION",
+        entityType: "RISK_ASSESSMENT",
+        entityId: found.id,
+        metadata: { before, after: parsed.data.decision, note: parsed.data.note },
+      },
+      now,
+    );
 
+    return found;
+  });
+
+  if (!risk) return NextResponse.json({ error: "Not found" }, { status: 404 });
   return NextResponse.json({ ok: true, risk });
 }

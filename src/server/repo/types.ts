@@ -79,6 +79,12 @@ export interface Repo {
   insert(kind: EntityKind, row: unknown): Promise<void>;
   /** Shallow merge a patch into one entity. */
   update(kind: EntityKind, id: string, patch: Record<string, unknown>): Promise<void>;
+  /**
+   * Run a set of writes atomically. Nested calls join the outer transaction.
+   */
+  transaction<T>(fn: (tx: Repo) => Promise<T>): Promise<T>;
+  /** Serialise audit-chain appends. Must be called inside a transaction. */
+  lockAuditChain(): Promise<void>;
   lastAuditHash(): Promise<string>;
   listAudit(): Promise<AuditEvent[]>;
   appendAudit(event: AuditEvent): Promise<void>;

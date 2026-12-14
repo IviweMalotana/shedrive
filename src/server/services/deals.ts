@@ -95,60 +95,63 @@ export async function advanceDeal(
   note?: string,
 ): Promise<{ result: TransitionResult; deal?: Deal; gate?: GateResult }> {
   const repo = await getRepo();
-  const db = await repo.loadAll();
-  const deal = db.deals.find((d) => d.id === dealId);
-  if (!deal) {
-    return {
-      result: { ok: false, code: "UNKNOWN_STATE", message: `No deal ${dealId}` },
-    };
-  }
 
-  const gateContext = buildGateContext(deal, db);
-  const result = transition(deal.state, to, {
-    paymentRoute: deal.paymentRoute,
-    actorRole,
-    gate: gateContext,
-    funded: isFunded(deal.state),
-  });
+  return repo.transaction(async (tx) => {
+    const db = await tx.loadAll();
+    const deal = db.deals.find((d) => d.id === dealId);
+    if (!deal) {
+      return {
+        result: { ok: false, code: "UNKNOWN_STATE", message: `No deal ${dealId}` },
+      };
+    }
 
-  if (!result.ok) return { result, deal };
-
-  const now = new Date().toISOString();
-  const from = deal.state;
-  deal.state = to;
-  deal.history.push({ at: now, from, to, actorId, actorRole, note });
-
-  if (to === "FUNDS_SECURED") {
-    deal.fundsSecuredAt = now;
-    if (deal.escrowMatterId) deal.escrowStatus = "FUNDS_IN_TRUST";
-  }
-  if (to === "HANDOVER_CONFIRMED") {
-    deal.handoverAt = now;
-  }
-  if (to === "FUNDS_RELEASED") {
-    deal.releasedAt = now;
-    if (deal.escrowMatterId) deal.escrowStatus = "RELEASED";
-  }
-  if (to === "TRANSFER_LODGED" && !deal.transferRef) {
-    deal.transferRef = `NATIS-${Date.now().toString(36).toUpperCase()}`;
-  }
-
-  await repo.update("deals", deal.id, deal as unknown as Record<string, unknown>);
-
-  await recordAudit(
-    repo,
-    {
-      actorId,
+    const gateContext = buildGateContext(deal, db);
+    const result = transition(deal.state, to, {
+      paymentRoute: deal.paymentRoute,
       actorRole,
-      action: `DEAL_${to}`,
-      entityType: "DEAL",
-      entityId: deal.id,
-      metadata: { from, to, note },
-    },
-    now,
-  );
+      gate: gateContext,
+      funded: isFunded(deal.state),
+    });
 
-  return { result, deal, gate: undefined };
+    if (!result.ok) return { result, deal };
+
+    const now = new Date().toISOString();
+    const from = deal.state;
+    deal.state = to;
+    deal.history.push({ at: now, from, to, actorId, actorRole, note });
+
+    if (to === "FUNDS_SECURED") {
+      deal.fundsSecuredAt = now;
+      if (deal.escrowMatterId) deal.escrowStatus = "FUNDS_IN_TRUST";
+    }
+    if (to === "HANDOVER_CONFIRMED") {
+      deal.handoverAt = now;
+    }
+    if (to === "FUNDS_RELEASED") {
+      deal.releasedAt = now;
+      if (deal.escrowMatterId) deal.escrowStatus = "RELEASED";
+    }
+    if (to === "TRANSFER_LODGED" && !deal.transferRef) {
+      deal.transferRef = `NATIS-${Date.now().toString(36).toUpperCase()}`;
+    }
+
+    await tx.update("deals", deal.id, deal as unknown as Record<string, unknown>);
+
+    await recordAudit(
+      tx,
+      {
+        actorId,
+        actorRole,
+        action: `DEAL_${to}`,
+        entityType: "DEAL",
+        entityId: deal.id,
+        metadata: { from, to, note },
+      },
+      now,
+    );
+
+    return { result, deal, gate: undefined };
+  });
 }
 
 export function gateLabel(gate: Parameters<typeof checkGate>[0]): string {

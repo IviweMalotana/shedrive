@@ -30,9 +30,11 @@ export interface CreateListingResult {
 
 export async function createListing(input: CreateListingInput): Promise<CreateListingResult> {
   const repo = await getRepo();
-  const db = await repo.loadAll();
-  const seller = db.users.find((u) => u.id === input.sellerId);
-  if (!seller) throw new Error("Unknown seller");
+
+  return repo.transaction(async (tx) => {
+    const db = await tx.loadAll();
+    const seller = db.users.find((u) => u.id === input.sellerId);
+    if (!seller) throw new Error("Unknown seller");
 
   const lookup = await vehicleDataProvider().lookup({
     vin: input.vin,
@@ -158,12 +160,12 @@ export async function createListing(input: CreateListingInput): Promise<CreateLi
   db.listings.push(listing);
   db.riskAssessments.push(risk);
 
-  await repo.insert("vehicles", vehicle);
-  await repo.insert("listings", listing);
-  await repo.insert("riskAssessments", risk);
+  await tx.insert("vehicles", vehicle);
+  await tx.insert("listings", listing);
+  await tx.insert("riskAssessments", risk);
 
   await recordAudit(
-    repo,
+    tx,
     {
       actorId: seller.id,
       actorRole: "SELLER",
@@ -176,4 +178,5 @@ export async function createListing(input: CreateListingInput): Promise<CreateLi
   );
 
   return { listing, vehicle, risk, gate, needsWork: gate.missing.length > 0 };
+  });
 }

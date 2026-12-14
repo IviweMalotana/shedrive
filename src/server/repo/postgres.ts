@@ -10,6 +10,8 @@ export interface SqlClient {
   ): Promise<{ rows: T[] }>;
   /** Multi-statement execution. Required for migrations on drivers that use the extended protocol. */
   exec?(text: string): Promise<unknown>;
+  /** Run work on a single connection inside BEGIN/COMMIT. */
+  transaction?<T>(fn: (tx: SqlClient) => Promise<T>): Promise<T>;
 }
 
 /**
@@ -20,11 +22,26 @@ export interface SqlClient {
  * query patterns demand.
  */
 export class PostgresRepo implements Repo {
-  constructor(private sql: SqlClient) {}
+  constructor(
+    private sql: SqlClient,
+    private inTransaction = false,
+  ) {}
 
   async init(): Promise<void> {
     if (this.sql.exec) await this.sql.exec(SCHEMA_SQL);
     else await this.sql.query(SCHEMA_SQL);
+  }
+
+  async transaction<T>(fn: (tx: Repo) => Promise<T>): Promise<T> {
+    if (this.inTransaction || !this.sql.transaction) return fn(this);
+    return this.sql.transaction(async (txSql) => fn(new PostgresRepo(txSql, true)));
+  }
+
+  async lockAuditChain(): Promise<void> {
+    // Transaction-scoped advisory lock: serialises the read-last-hash + append
+    // sequence so two concurrent writers cannot fork the chain.
+    if (!this.inTransaction) return;
+    await this.sql.query("SELECT pg_advisory_xact_lock(727274)");
   }
 
   async loadAll(): Promise<Db> {
