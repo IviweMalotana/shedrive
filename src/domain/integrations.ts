@@ -18,6 +18,10 @@ export interface KycRequest {
   idNumber: string;
   selfieRef: string;
   consentAt: Iso;
+  firstName?: string;
+  lastName?: string;
+  dateOfBirth?: string;
+  phoneNumber?: string;
 }
 
 export interface KycOutcome {

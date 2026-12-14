@@ -1,3 +1,4 @@
+import { SmileIdProvider } from "./smileId";
 import type { KycOutcome, KycProvider, KycRequest } from "@/domain/integrations";
 
 /**
@@ -58,10 +59,25 @@ export class MockKycProvider implements KycProvider {
 
 let instance: KycProvider | null = null;
 
+function required(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} is required when KYC_PROVIDER=smileid`);
+  return value;
+}
+
 export function kycProvider(): KycProvider {
   if (!instance) {
-    // Swap for Smile ID / ThisIsMe / Yoti / SEON in production.
-    instance = new MockKycProvider();
+    if (process.env.KYC_PROVIDER === "smileid") {
+      instance = new SmileIdProvider({
+        partnerId: required("SMILE_ID_PARTNER_ID"),
+        apiKey: required("SMILE_ID_API_KEY"),
+        baseUrl: process.env.SMILE_ID_BASE_URL,
+        successCode: process.env.SMILE_ID_SUCCESS_CODE,
+        livenessAttested: process.env.SMILE_ID_LIVENESS_ATTESTED === "true",
+      });
+    } else {
+      instance = new MockKycProvider();
+    }
   }
   return instance;
 }

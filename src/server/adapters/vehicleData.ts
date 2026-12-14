@@ -1,3 +1,4 @@
+import { HttpVehicleDataProvider } from "./vehicleBureau";
 import type {
   VehicleDataProvider,
   VehicleLookupRequest,
@@ -38,7 +39,23 @@ export class MockVehicleDataProvider implements VehicleDataProvider {
 
 let instance: VehicleDataProvider | null = null;
 
+function required(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} is required when VEHICLE_DATA_PROVIDER=http`);
+  return value;
+}
+
 export function vehicleDataProvider(): VehicleDataProvider {
-  if (!instance) instance = new MockVehicleDataProvider();
+  if (!instance) {
+    if (process.env.VEHICLE_DATA_PROVIDER === "http") {
+      instance = new HttpVehicleDataProvider({
+        baseUrl: required("VEHICLE_DATA_BASE_URL"),
+        apiKey: required("VEHICLE_DATA_API_KEY"),
+        path: process.env.VEHICLE_DATA_PATH,
+      });
+    } else {
+      instance = new MockVehicleDataProvider();
+    }
+  }
   return instance;
 }

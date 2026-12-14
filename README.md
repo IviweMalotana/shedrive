@@ -17,7 +17,7 @@ custodies cash deals; a partner bank finances and pays on financed deals.
 ```bash
 npm install
 npm run dev          # http://localhost:3000
-npm test             # domain tests (state machine, gates, risk rules)
+npm test             # domain, persistence and adapter tests
 npm run typecheck
 ```
 
@@ -56,13 +56,15 @@ src/
     trust.ts              derived trust tiers
     integrations.ts       provider contracts
   server/
-    adapters/             mock KYC, vehicle data, attorney escrow, bank finance
+    adapters/             KYC, vehicle data, escrow, finance, notifications
+    repo/                 repository interface, memory + Postgres implementations
     services/             listing, deal, catalog
     audit.ts              hash-chained, append-only audit log
-    db.ts / seed.ts       in-memory store (replace with Postgres)
+    seed.ts               deterministic demo data
   app/                    Next.js App Router UI + API routes
-docs/                     anti-scam model, escrow flow, compliance register, mandate
-prisma/schema.prisma      target PostgreSQL schema (not wired up yet)
+db/migrations/            SQL migration for the Postgres entity store
+docs/                     anti-scam, escrow, compliance, legal brief, persistence, integrations
+prisma/schema.prisma      normalised target schema (Phase 2)
 ```
 
 Design rules the code enforces:
@@ -80,31 +82,47 @@ Design rules the code enforces:
 
 ---
 
-## What is mocked
+## Adapters and persistence
 
-| Adapter | Real provider examples |
-| --- | --- |
-| `MockKycProvider` | Smile ID, ThisIsMe, Yoti, SEON, Metamap |
-| `MockVehicleDataProvider` | TransUnion Auto, Lightstone, CheckSure, AA |
-| `MockAttorneyEscrow` | A real law firm's matter system + trust account |
-| `MockFinancePartner` | WesBank, Absa, Standard Bank, Nedbank MFC, Capitec |
-| `ConsoleNotificationService` | Twilio/Infobip (SMS), Postmark/SendGrid (email) |
+| Concern | Default (zero setup) | Production path |
+| --- | --- | --- |
+| Database | `MemoryRepo` + seed | `PostgresRepo` when `DATABASE_URL` is set |
+| KYC | `MockKycProvider` | `SmileIdProvider` (`KYC_PROVIDER=smileid`) |
+| Vehicle data | `MockVehicleDataProvider` | `HttpVehicleDataProvider` (`VEHICLE_DATA_PROVIDER=http`) |
+| Attorney escrow | `MockAttorneyEscrow` | Contract defined, implementation pending |
+| Bank finance | `MockFinancePartner` | Contract defined, implementation pending |
+| Notifications | `ConsoleNotificationService` | Twilio/Infobip, Postmark/SendGrid |
 
-Swap an adapter by implementing the contract in `src/domain/integrations.ts`. Nothing else
-changes.
+```bash
+# Postgres mode
+export DATABASE_URL=postgresql://user:pass@host:5432/shedrive
+npm run db:migrate
+npm run dev
+```
+
+Persistence design and trade-offs: `docs/persistence.md`.
+Provider contracts and the sandbox go-live checklist: `docs/integrations.md`.
+
+The Postgres repository is verified against embedded Postgres (PGlite) in
+`src/server/repo/postgres.test.ts`. The Smile ID and bureau adapters are verified against local
+conformance servers in `src/server/adapters/adapters.test.ts`. Neither has been run against a live
+sandbox — no credentials are present in this environment.
 
 ---
 
 ## Before production
 
-- Replace the in-memory store with PostgreSQL (`prisma/schema.prisma` is the target).
+- Run the migration and a smoke test against the managed Postgres you will actually use; move
+  migrations into CI and add row-level locking for money-adjacent writes (`docs/persistence.md`).
 - Real authentication: passkeys or phone OTP, httpOnly sessions, CSRF, device binding, step-up
   auth for money-adjacent actions.
-- Wire real KYC, vehicle-data, escrow and finance adapters, with webhook signature verification.
+- Complete the sandbox verification for KYC and vehicle data (`docs/integrations.md`), then build
+  the attorney-escrow and bank-finance adapters against the firms' actual systems.
 - File storage with encryption, malware scanning, watermarking and retention rules.
 - Rate limiting, WAF, secrets management, observability, PII-scrubbed logs.
-- The legal work in `docs/compliance-register.md`: attorney opinion on the women-only model, the
-  agent-vs-dealer line, the FICA position, and the finance-referral character.
+- The legal work in `docs/compliance-register.md` and `docs/legal-brief.md`: attorney opinion on
+  the women-only model, the agent-vs-dealer line, the FICA position, and the finance-referral
+  character.
 
 Read `docs/anti-scam.md` before changing the rules engine. Read `docs/escrow-flow.md` before
 changing anything about money.
