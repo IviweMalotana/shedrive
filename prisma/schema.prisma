@@ -1,0 +1,448 @@
+// ---------------------------------------------------------------------------
+// Target PostgreSQL schema.
+//
+// The skeleton runs on an in-memory store; this is the shape to migrate to.
+// Not wired up yet. Run `npx prisma generate` after switching the repository
+// layer over.
+// ---------------------------------------------------------------------------
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  SELLER
+  BUYER
+  BOTH
+  ADMIN
+  ATTORNEY
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
+
+enum BankVerification {
+  UNVERIFIED
+  PENDING
+  VERIFIED
+  FAILED
+}
+
+enum FinanceStatus {
+  CLEAR
+  FINANCED
+  UNKNOWN
+}
+
+enum ListingStatus {
+  DRAFT
+  PENDING_REVIEW
+  LIVE
+  RESERVED
+  SOLD
+  WITHDRAWN
+  BLOCKED
+}
+
+enum OfferStatus {
+  SUBMITTED
+  ACCEPTED
+  DECLINED
+  WITHDRAWN
+  EXPIRED
+}
+
+enum PaymentRoute {
+  BANK_FINANCE
+  ATTORNEY_TRUST
+}
+
+enum DealState {
+  OFFER_ACCEPTED
+  BUYER_VERIFIED
+  FINANCE_APPLIED
+  FINANCE_APPROVED
+  SALE_AGREEMENT_SIGNED
+  INSPECTION_PASSED
+  FUNDS_SECURED
+  TRANSFER_LODGED
+  HANDOVER_CONFIRMED
+  FUNDS_RELEASED
+  COMPLETED
+  DISPUTED
+  REFUNDED
+  CANCELLED
+}
+
+enum EscrowStatus {
+  NOT_STARTED
+  MATTER_OPENED
+  AWAITING_FUNDS
+  FUNDS_IN_TRUST
+  RELEASE_INSTRUCTED
+  RELEASED
+  REFUNDED
+  ON_HOLD
+}
+
+enum DocumentType {
+  ID
+  PROOF_OF_ADDRESS
+  BANK_CONFIRMATION
+  RC1
+  ROADWORTHY
+  FINANCE_SETTLEMENT
+  SALE_AGREEMENT
+  INSPECTION_REPORT
+  PROOF_OF_PAYMENT
+}
+
+enum DocumentStatus {
+  UPLOADED
+  PENDING_REVIEW
+  VERIFIED
+  REJECTED
+}
+
+enum RiskSubjectType {
+  USER
+  VEHICLE
+  LISTING
+  DEAL
+}
+
+enum RiskBand {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum RiskDecision {
+  ALLOW
+  REVIEW
+  BLOCK
+}
+
+enum FraudCategory {
+  IDENTITY
+  VEHICLE
+  BEHAVIOUR
+  PAYMENT
+  TRANSACTION
+  SANCTIONS
+}
+
+enum Severity {
+  INFO
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum DisputeStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED
+  ESCALATED
+}
+
+model User {
+  id                 String    @id @default(cuid())
+  displayName        String
+  email              String    @unique
+  phone              String    @unique
+  role               UserRole  @default(BOTH)
+  status             UserStatus @default(ACTIVE)
+  trustTier          Int       @default(0)
+
+  // Verification results, never raw ID numbers.
+  identityVerifiedAt DateTime?
+  genderVerifiedAt   DateTime?
+  sanctionsClearAt   DateTime?
+  popiaConsentAt     DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bankAccounts BankAccount[]
+  listings     Listing[]      @relation("SellerListings")
+  offers       Offer[]
+  dealsBought  Deal[]         @relation("BuyerDeals")
+  dealsSold    Deal[]         @relation("SellerDeals")
+
+  @@index([status])
+  @@index([trustTier])
+}
+
+model BankAccount {
+  id                 String          @id @default(cuid())
+  userId             String
+  bankName           String
+  accountLast4       String
+  accountHolderName  String
+  verificationStatus BankVerification @default(UNVERIFIED)
+  verifiedAt         DateTime?
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model Vehicle {
+  id                   String        @id @default(cuid())
+  vin                  String        @unique
+  engineNumber         String
+  make                 String
+  model                String
+  variant              String?
+  year                 Int
+  mileageKm            Int
+  registrationNumber   String
+  province             String
+  registeredOwnerName  String
+  financeStatus        FinanceStatus @default(UNKNOWN)
+  settlementLetterVerified Boolean   @default(false)
+  marketValueCents     Int?
+  photos               String[]
+  createdAt            DateTime      @default(now())
+
+  history    VehicleHistory?
+  inspection Inspection?
+  listings   Listing[]
+
+  @@index([registrationNumber])
+}
+
+model VehicleHistory {
+  id                  String   @id @default(cuid())
+  vehicleId           String   @unique
+  provider            String
+  checkedAt           DateTime
+  vinMatch            Boolean
+  engineNumberMatch   Boolean
+  stolen              Boolean
+  writeOff            Boolean
+  encumbrance         Boolean
+  odometerRollback    Boolean
+  previousOwners      Int
+  notes               String[]
+
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id])
+}
+
+model Inspection {
+  id          String   @id @default(cuid())
+  vehicleId   String   @unique
+  type        String
+  inspector   String
+  score       Int
+  roadworthy  Boolean
+  findings    String[]
+  completedAt DateTime
+
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id])
+}
+
+model Listing {
+  id               String        @id @default(cuid())
+  vehicleId        String
+  sellerId         String
+  askPriceCents    Int
+  description      String
+  status           ListingStatus @default(DRAFT)
+  riskAssessmentId String?
+  createdAt        DateTime      @default(now())
+  publishedAt      DateTime?
+
+  vehicle Vehicle  @relation(fields: [vehicleId], references: [id])
+  seller  User     @relation("SellerListings", fields: [sellerId], references: [id])
+  offers  Offer[]
+  deal    Deal?
+
+  @@index([status])
+  @@index([sellerId])
+}
+
+model Offer {
+  id          String      @id @default(cuid())
+  listingId   String
+  buyerId     String
+  amountCents Int
+  status      OfferStatus @default(SUBMITTED)
+  createdAt   DateTime    @default(now())
+
+  listing Listing @relation(fields: [listingId], references: [id])
+  buyer   User    @relation(fields: [buyerId], references: [id])
+
+  @@index([listingId])
+}
+
+model Deal {
+  id                 String       @id @default(cuid())
+  listingId          String       @unique
+  buyerId            String
+  sellerId           String
+  agreedPriceCents   Int
+  paymentRoute       PaymentRoute
+  state              DealState    @default(OFFER_ACCEPTED)
+  escrowMatterId     String?
+  escrowStatus       EscrowStatus @default(NOT_STARTED)
+  financePartnerId   String?
+  financeApplicationId String?
+  financeApprovedCents Int?
+  agreementDocumentId  String?
+  inspectionId       String?
+  transferRef        String?
+  handoverAt         DateTime?
+  fundsSecuredAt     DateTime?
+  releasedAt         DateTime?
+  createdAt          DateTime     @default(now())
+
+  listing  Listing     @relation(fields: [listingId], references: [id])
+  buyer    User        @relation("BuyerDeals", fields: [buyerId], references: [id])
+  seller   User        @relation("SellerDeals", fields: [sellerId], references: [id])
+  events   DealEvent[]
+  dispute  Dispute?
+
+  @@index([state])
+  @@index([buyerId])
+  @@index([sellerId])
+}
+
+model DealEvent {
+  id        String    @id @default(cuid())
+  dealId    String
+  at        DateTime  @default(now())
+  fromState DealState?
+  toState   DealState
+  actorId   String
+  actorRole String
+  note      String?
+
+  deal Deal @relation(fields: [dealId], references: [id])
+
+  @@index([dealId, at])
+}
+
+model Dispute {
+  id        String        @id @default(cuid())
+  dealId    String        @unique
+  openedBy  String
+  reason    String
+  status    DisputeStatus @default(OPEN)
+  createdAt DateTime      @default(now())
+  resolvedAt DateTime?
+
+  deal Deal @relation(fields: [dealId], references: [id])
+}
+
+model DocumentRecord {
+  id          String         @id @default(cuid())
+  ownerType   String
+  ownerId     String
+  type        DocumentType
+  storageKey  String
+  sha256      String
+  status      DocumentStatus @default(UPLOADED)
+  uploadedAt  DateTime       @default(now())
+  reviewedAt  DateTime?
+  reviewedBy  String?
+
+  @@index([ownerType, ownerId])
+  @@index([status])
+}
+
+model RiskAssessment {
+  id          String          @id @default(cuid())
+  subjectType RiskSubjectType
+  subjectId   String
+  score       Int
+  band        RiskBand
+  decision    RiskDecision
+  reasons     String[]
+  assessedAt  DateTime        @default(now())
+  decidedBy   String          @default("SYSTEM")
+  reviewNote  String?
+
+  signals FraudSignal[]
+
+  @@index([subjectType, subjectId])
+  @@index([decision])
+}
+
+model FraudSignal {
+  id              String        @id @default(cuid())
+  riskAssessmentId String
+  ruleId          String
+  category        FraudCategory
+  severity        Severity
+  weight          Int
+  title           String
+  detail          String
+  hardBlock       Boolean       @default(false)
+  evidence        Json?
+
+  assessment RiskAssessment @relation(fields: [riskAssessmentId], references: [id])
+
+  @@index([ruleId])
+}
+
+model EscrowMatter {
+  id              String   @id @default(cuid())
+  matterId        String   @unique
+  dealId          String
+  attorneyFirm    String
+  lpcNumber       String
+  trustAccountRef String
+  status          String
+  conditions      String[]
+  createdAt       DateTime @default(now())
+  fundsReceivedAt DateTime?
+  releasedAt      DateTime?
+
+  @@index([dealId])
+}
+
+model FinanceApplication {
+  id                    String   @id @default(cuid())
+  applicationId         String   @unique
+  dealId                String
+  partnerId             String
+  buyerId               String
+  amountCents           Int
+  termMonths            Int
+  status                String
+  approvedCents         Int?
+  monthlyInstalmentCents Int?
+  reasons               String[]
+  submittedAt           DateTime @default(now())
+  decidedAt             DateTime?
+
+  @@index([dealId])
+}
+
+model AuditEvent {
+  id         String   @id @default(cuid())
+  at         DateTime @default(now())
+  actorId    String
+  actorRole  String
+  action     String
+  entityType String
+  entityId   String
+  payloadHash String
+  prevHash   String
+  metadata   Json?
+
+  @@index([entityType, entityId])
+  @@index([at])
+}
