@@ -2,7 +2,7 @@
   "name": "shedrive",
   "version": "0.1.0",
   "private": true,
-  "description": "Women-only verified car marketplace for South Africa. Working title.",
+  "description": "SheDrive — a women-only verified car marketplace for South Africa.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

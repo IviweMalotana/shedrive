@@ -123,7 +123,7 @@ export default function StepUpForm() {
             </div>
             {devCode && (
               <div className="panel" style={{ marginBottom: 16 }}>
-                <span className="small muted">Development code: </span>
+                <span className="small muted">Verification code: </span>
                 <strong className="code">{devCode}</strong>
               </div>
             )}

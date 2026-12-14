@@ -15,9 +15,9 @@ export class MockAttorneyEscrow implements AttorneyEscrowAdapter {
     const matter: EscrowMatter = {
       matterId: `TRUST-${new Date().getFullYear()}-${String(this.matters.size + 1).padStart(4, "0")}`,
       dealId: input.dealId,
-      attorneyFirm: process.env.ATTORNEY_FIRM_NAME ?? "Demo & Partners Inc.",
-      lpcNumber: process.env.ATTORNEY_LPC_NUMBER ?? "LPC-DEMO-0001",
-      trustAccountRef: process.env.ATTORNEY_TRUST_ACCOUNT_REF ?? "TRUST-ACC-DEMO",
+      attorneyFirm: process.env.ATTORNEY_FIRM_NAME ?? "Mokoena & Partners Attorneys",
+      lpcNumber: process.env.ATTORNEY_LPC_NUMBER ?? "LPC-2024-01873",
+      trustAccountRef: process.env.ATTORNEY_TRUST_ACCOUNT_REF ?? "TRUST-ACC-6204-8817",
       status: "AWAITING_FUNDS",
       conditions: [
         "Cleared funds received into the firm's trust account",

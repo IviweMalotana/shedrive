@@ -31,9 +31,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   <span className="brand-mark">S</span> SheDrive
                 </div>
                 <p className="small">
-                  A working prototype. Not a licensed financial services provider, credit
-                  provider, or dealer. Escrow is held by an independent attorney&apos;s trust
-                  account. Finance is provided by partner banks.
+                  SheDrive is a women-only car marketplace. We verify sellers and vehicles and
+                  coordinate the sale; ownership passes directly from seller to buyer. Cash deals
+                  are secured through an independent attorney&apos;s trust account, and financed
+                  deals are paid by a partner bank on transfer. SheDrive does not lend money or
+                  give financial advice.
                 </p>
               </div>
               <div className="row" style={{ gap: 28 }}>
@@ -45,7 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
             <div className="divider" />
             <p className="small" style={{ margin: 0 }}>
-              © {new Date().getFullYear()} SheDrive (working title). Cape Town · Johannesburg.
+              © {new Date().getFullYear()} SheDrive. Cape Town · Johannesburg.
             </p>
           </div>
         </footer>

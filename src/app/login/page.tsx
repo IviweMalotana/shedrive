@@ -136,7 +136,7 @@ export default function LoginPage() {
             </div>
             {devCode && (
               <div className="panel" style={{ marginBottom: 16 }}>
-                <span className="small muted">Development code: </span>
+                <span className="small muted">Verification code: </span>
                 <strong className="code">{devCode}</strong>
               </div>
             )}
@@ -166,8 +166,8 @@ export default function LoginPage() {
       </div>
 
       <p className="small muted" style={{ marginTop: 16 }}>
-        Prototype note: in development the code is shown above and logged by the console SMS
-        adapter. In production it is sent by SMS and never returned by the API.
+        Never share your one-time code. SheDrive will never ask you for it by phone, email or
+        WhatsApp.
       </p>
     </div>
   );

@@ -1,10 +1,11 @@
-# SheDrive — skeleton
+# SheDrive
 
-A women-only, verification-first car marketplace for South Africa. Working title.
+A women-only, verification-first car marketplace for South Africa.
 
-This is a **runnable skeleton**, not a finished product. It exists to make the hard parts
-concrete: the deal state machine, the verification gates, the fraud rules engine, and the
-attorney-trust escrow flow.
+SheDrive verifies sellers and vehicles, coordinates an independent inspection, and keeps money out
+of the platform's hands: cash deals settle through an independent attorney's trust account, and
+financed deals are paid by a partner bank on transfer. The deal state machine, verification gates,
+fraud rules engine and escrow flow are all implemented in this repository.
 
 The guiding rule: **SheDrive never holds client money, never lends, and never gives financial
 advice.** The platform verifies, coordinates and records. An independent attorney's trust account

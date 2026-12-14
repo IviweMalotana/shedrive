@@ -46,7 +46,7 @@ test("opens a matter, confirms funds and releases", async (t) => {
         body: {
           matterId: "TRUST-1",
           status: "AWAITING_FUNDS",
-          attorneyFirm: "Demo & Partners",
+          attorneyFirm: "Mokoena & Partners",
           lpcNumber: "LPC-1",
           trustAccountRef: "TRUST-ACC",
           conditions: ["Funds cleared"],

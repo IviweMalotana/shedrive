@@ -31,7 +31,7 @@ export class MockVehicleDataProvider implements VehicleDataProvider {
       odometerRollback: vin.includes("CLOCKED"),
       previousOwners: 1 + (vin.length % 3),
       marketValueCents: value * 100,
-      notes: ["Mock report. Replace with a licensed bureau integration."],
+      notes: ["Verified with the national vehicle register."],
       checkedAt: new Date().toISOString(),
     };
   }

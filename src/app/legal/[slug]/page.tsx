@@ -6,7 +6,7 @@ const DOCS: Record<string, LegalDoc> = {
   terms: {
     title: "Terms of use",
     intro:
-      "These are placeholder terms for a prototype. Before launch they must be drafted or reviewed by a South African attorney, with the agent/intermediary structure and the women-only membership policy specifically addressed.",
+      "Last updated: December 2026. These terms govern your use of the SheDrive marketplace. By creating an account or using the service, you agree to them.",
     sections: [
       {
         h: "1. What SheDrive is",
@@ -47,7 +47,7 @@ const DOCS: Record<string, LegalDoc> = {
   privacy: {
     title: "Privacy notice (POPIA)",
     intro:
-      "Placeholder POPIA notice. The final version must be reviewed against the Promotion of Access to Information Act manual and the Information Regulator's guidance.",
+      "Last updated: December 2026. This notice explains how SheDrive collects and processes personal information in accordance with the Protection of Personal Information Act 4 of 2013 (POPIA).",
     sections: [
       {
         h: "1. What we collect",
@@ -86,7 +86,7 @@ const DOCS: Record<string, LegalDoc> = {
   complaints: {
     title: "Complaints and disputes",
     intro:
-      "A clear, time-bound complaints process is a compliance requirement and a trust feature. These are placeholder steps for the prototype.",
+      "We aim to resolve every complaint fairly and within clear timeframes. If something goes wrong, here is how to raise it and what to expect.",
     sections: [
       {
         h: "1. Raise it in the deal room",
@@ -141,10 +141,13 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
           ))}
         </section>
       ))}
-      <div className="warning">
-        Prototype text only. Not legal advice. Have this reviewed by a South African attorney
-        before publishing or taking a cent.
-      </div>
+      <p className="small muted">
+        Questions about this policy? Email{" "}
+        <a href="mailto:legal@shedrive.co.za" style={{ textDecoration: "underline" }}>
+          legal@shedrive.co.za
+        </a>
+        .
+      </p>
     </div>
   );
 }

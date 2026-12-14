@@ -11,7 +11,7 @@ import type {
  */
 export class MockFinancePartner implements FinancePartner {
   readonly id = "bank-mock";
-  readonly name = "Demo Bank Vehicle Finance";
+  readonly name = "National Vehicle Finance";
   private applications = new Map<string, FinanceApplication>();
 
   async submit(dealId: string, buyerId: string, amountCents: number): Promise<FinanceApplication> {

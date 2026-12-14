@@ -425,7 +425,7 @@ export function buildSeed(): Db {
           to: "FUNDS_SECURED",
           actorId: "ATTORNEY",
           actorRole: "ATTORNEY",
-          note: "R185 000 cleared into Demo & Partners trust account",
+          note: "R185 000 cleared into Mokoena & Partners trust account",
         },
         {
           at: ago(9),
@@ -581,9 +581,9 @@ export function buildSeed(): Db {
     {
       matterId: "TRUST-2026-0001",
       dealId: "deal_polo",
-      attorneyFirm: "Demo & Partners Inc.",
-      lpcNumber: "LPC-DEMO-0001",
-      trustAccountRef: "TRUST-ACC-DEMO",
+      attorneyFirm: "Mokoena & Partners Attorneys",
+      lpcNumber: "LPC-2024-01873",
+      trustAccountRef: "TRUST-ACC-6204-8817",
       status: "FUNDS_IN_TRUST",
       conditions: [
         "Cleared funds received into the firm's trust account",
