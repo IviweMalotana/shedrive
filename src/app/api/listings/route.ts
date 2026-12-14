@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSessionUser } from "@/server/session";
+import { assertCsrf } from "@/server/auth/cookies";
 import { listLiveListings } from "@/server/services/catalog";
 import { createListing } from "@/server/services/listings";
 
@@ -45,6 +46,12 @@ export async function POST(request: Request) {
   }
 
   const user = await getSessionUser();
+  if (!user) {
+    return NextResponse.json({ error: "Sign in to create a listing" }, { status: 401 });
+  }
+  if (!assertCsrf(request)) {
+    return NextResponse.json({ error: "CSRF check failed" }, { status: 403 });
+  }
   const result = await createListing({ sellerId: user.id, ...parsed.data });
 
   return NextResponse.json(

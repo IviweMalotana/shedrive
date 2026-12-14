@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getRepo } from "@/server/repo";
 import { recordAudit } from "@/server/repo/audit";
-import { getSessionUser } from "@/server/session";
+import { getAuth } from "@/server/auth/guard";
+import { assertCsrf } from "@/server/auth/cookies";
+import { isStepUp } from "@/server/auth/sessions";
 
 const schema = z.object({
   decision: z.enum(["ALLOW", "REVIEW", "BLOCK"]),
@@ -19,10 +21,21 @@ export async function POST(
     return NextResponse.json({ error: "Invalid decision" }, { status: 400 });
   }
 
-  const user = await getSessionUser();
-  if (user.role !== "ADMIN") {
+  const auth = await getAuth();
+  if (!auth) return NextResponse.json({ error: "Sign in first" }, { status: 401 });
+  if (auth.user.role !== "ADMIN") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
+  if (!assertCsrf(request)) {
+    return NextResponse.json({ error: "CSRF check failed" }, { status: 403 });
+  }
+  if (!isStepUp(auth.session)) {
+    return NextResponse.json(
+      { code: "STEP_UP_REQUIRED", error: "Confirm your identity to review this case" },
+      { status: 403 },
+    );
+  }
+  const user = auth.user;
 
   const repo = await getRepo();
   const risk = await repo.transaction(async (tx) => {

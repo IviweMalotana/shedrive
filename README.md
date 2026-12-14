@@ -35,6 +35,9 @@ Useful routes:
 | `/deals/deal_polo` | Deal room with escrow conditions and gated transitions |
 | `/admin/review` | Trust & Safety queue with an intact audit-chain check |
 | `/trust` | Public explanation of the vetting pipeline |
+| `/login` | Phone OTP or passkey sign-in |
+| `/account/security` | Add a passkey |
+| `/step-up` | Fresh OTP for money-adjacent actions |
 | `/api/health` | Health check |
 
 Try the demo: on `/deals/deal_polo` the deal is at `HANDOVER_CONFIRMED`; the next step is
@@ -57,13 +60,15 @@ src/
     integrations.ts       provider contracts
   server/
     adapters/             KYC, vehicle data, escrow, finance, notifications
+    auth/                 OTP, passkeys, sessions, step-up, CSRF
+    storage/              envelope encryption, scanning, retention, blob store
     repo/                 repository interface, memory + Postgres implementations
     services/             listing, deal, catalog
     audit.ts              hash-chained, append-only audit log
     seed.ts               deterministic demo data
   app/                    Next.js App Router UI + API routes
 db/migrations/            SQL migration for the Postgres entity store
-docs/                     anti-scam, escrow, compliance, legal brief, persistence, integrations
+docs/                     anti-scam, escrow, compliance, legal brief, persistence, integrations, security
 prisma/schema.prisma      normalised target schema (Phase 2)
 ```
 
@@ -108,18 +113,35 @@ The Postgres repository is verified against embedded Postgres (PGlite) in
 conformance servers in `src/server/adapters/adapters.test.ts`. Neither has been run against a live
 sandbox — no credentials are present in this environment.
 
+## Authentication and documents
+
+- **Auth:** phone OTP or passkey, server-side sessions (only the token hash is stored), CSRF on
+  every mutation, and a 10-minute step-up grant for releasing money, refunding, admin overrides and
+  document deletion. The demo cookie switcher is gone.
+- **Documents:** AES-256-GCM envelope encryption, malware scanning before encryption, MIME/magic
+  validation, access checks, audit on every read, and retention (5 years for FICA/KYC/DEAL, legal
+  hold overrides).
+
+Design, flow, threat model and the production checklist: `docs/security.md`.
+
+Dev defaults: `AUTH_DEV_ECHO_OTP=true` shows the code, and the console SMS adapter never logs it.
+Production refuses to start auth or document storage without `OTP_PEPPER` and
+`DOCUMENT_ENCRYPTION_KEY`.
+
 ---
 
 ## Before production
 
 - Run the migration and a smoke test against the managed Postgres you will actually use; move
   migrations into CI and add row-level locking for money-adjacent writes (`docs/persistence.md`).
-- Real authentication: passkeys or phone OTP, httpOnly sessions, CSRF, device binding, step-up
-  auth for money-adjacent actions.
+- Harden auth (`docs/security.md`): distributed rate limits, session rotation on step-up, account
+  recovery, a session-management screen, and a Playwright virtual-authenticator test for passkeys.
+  Make passkey step-up mandatory for admin and attorney roles.
+- Move document blobs to object storage with SSE-KMS, a real malware scanner, and a scheduled
+  retention sweep. Rotate the KEK through a KMS/HSM.
 - Complete the sandbox verification for KYC and vehicle data (`docs/integrations.md`), then build
   the attorney-escrow and bank-finance adapters against the firms' actual systems.
-- File storage with encryption, malware scanning, watermarking and retention rules.
-- Rate limiting, WAF, secrets management, observability, PII-scrubbed logs.
+- Rate limiting at the edge, WAF, secrets management, observability, PII-scrubbed logs.
 - The legal work in `docs/compliance-register.md` and `docs/legal-brief.md`: attorney opinion on
   the women-only model, the agent-vs-dealer line, the FICA position, and the finance-referral
   character.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { csrfHeaders } from "@/lib/csrf";
 
 interface Result {
   listing: { id: string; status: string };
@@ -37,7 +38,7 @@ export default function SellPage() {
     try {
       const res = await fetch("/api/listings", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", ...csrfHeaders() },
         body: JSON.stringify({
           make: form.make,
           model: form.model,
@@ -52,6 +53,10 @@ export default function SellPage() {
         }),
       });
       const data = await res.json();
+      if (res.status === 401) {
+        window.location.href = "/login?next=%2Fsell";
+        return;
+      }
       if (!res.ok) {
         setError(data.error ?? "Could not create the listing");
         return;

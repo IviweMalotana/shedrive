@@ -8,3 +8,4 @@ out
 tsconfig.tsbuildinfo
 next-env.d.ts
 .data
+AGENTS.md

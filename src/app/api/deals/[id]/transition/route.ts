@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getSessionUser } from "@/server/session";
+import { getAuth } from "@/server/auth/guard";
+import { assertCsrf } from "@/server/auth/cookies";
+import { isStepUp } from "@/server/auth/sessions";
 import { advanceDeal, type ActorRole } from "@/server/services/deals";
 import { DEAL_STATES } from "@/domain/deal";
 import type { DealState } from "@/domain/types";
@@ -27,12 +29,25 @@ export async function POST(
     return NextResponse.json({ error: "Invalid transition" }, { status: 400 });
   }
 
-  const user = await getSessionUser();
+  const auth = await getAuth();
+  if (!auth) return NextResponse.json({ error: "Sign in first" }, { status: 401 });
+  if (!assertCsrf(request)) {
+    return NextResponse.json({ error: "CSRF check failed" }, { status: 403 });
+  }
+
+  const needsStepUp = parsed.data.to === "FUNDS_RELEASED" || parsed.data.to === "REFUNDED";
+  if (needsStepUp && !isStepUp(auth.session)) {
+    return NextResponse.json(
+      { code: "STEP_UP_REQUIRED", error: "Confirm your identity to move money" },
+      { status: 403 },
+    );
+  }
+
   const { result, deal } = await advanceDeal(
     id,
     parsed.data.to,
-    user.id,
-    roleFor(user.role),
+    auth.user.id,
+    roleFor(auth.user.role),
     parsed.data.note,
   );
 

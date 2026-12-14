@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { csrfHeaders } from "@/lib/csrf";
 
 export function DealActions({
   dealId,
@@ -23,10 +24,18 @@ export function DealActions({
     try {
       const res = await fetch(`/api/deals/${dealId}/transition`, {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", ...csrfHeaders() },
         body: JSON.stringify({ to: nextState, note: "Advanced from deal room" }),
       });
       const data = await res.json();
+      if (res.status === 401) {
+        window.location.href = `/login?next=${encodeURIComponent(`/deals/${dealId}`)}`;
+        return;
+      }
+      if (res.status === 403 && data.code === "STEP_UP_REQUIRED") {
+        window.location.href = `/step-up?next=${encodeURIComponent(`/deals/${dealId}`)}`;
+        return;
+      }
       if (!res.ok) {
         setError(`${data.message ?? "Blocked"}${data.missing?.length ? `: ${data.missing.join(", ")}` : ""}`);
         return;

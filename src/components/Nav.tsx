@@ -1,20 +1,15 @@
 import Link from "next/link";
 import type { User } from "@/domain/types";
-import { getRepo } from "@/server/repo";
-import { DemoSwitcher } from "./DemoSwitcher";
+import { LogoutButton } from "./LogoutButton";
 
-export async function Nav({ user }: { user: User }) {
-  const db = await (await getRepo()).loadAll();
-  const users = db.users.map((u) => ({
-    id: u.id,
-    displayName: u.displayName,
-    role: u.role,
-  }));
-  const initials = user.displayName
-    .split(" ")
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join("");
+export function Nav({ user }: { user: User | null }) {
+  const initials = user
+    ? user.displayName
+        .split(" ")
+        .map((p) => p[0])
+        .slice(0, 2)
+        .join("")
+    : "";
 
   return (
     <header className="nav">
@@ -28,15 +23,26 @@ export async function Nav({ user }: { user: User }) {
           <Link href="/sell">Sell your car</Link>
           <Link href="/trust">How vetting works</Link>
           <Link href="/deals/deal_polo">My deal</Link>
-          <Link href="/admin/review">Trust &amp; Safety</Link>
+          {user?.role === "ADMIN" && <Link href="/admin/review">Trust &amp; Safety</Link>}
         </nav>
         <div className="nav-user">
-          <DemoSwitcher current={user.id} users={users} />
-          <span className="pill pill-plum">Tier {user.trustTier}</span>
-          <span className="muted small">{user.displayName.split(" ")[0]}</span>
-          <span className="avatar" aria-hidden>
-            {initials}
-          </span>
+          {user ? (
+            <>
+              <Link href="/account/security" className="small muted">
+                Security
+              </Link>
+              <span className="pill pill-plum">Tier {user.trustTier}</span>
+              <span className="muted small">{user.displayName.split(" ")[0]}</span>
+              <span className="avatar" aria-hidden>
+                {initials}
+              </span>
+              <LogoutButton />
+            </>
+          ) : (
+            <Link href="/login" className="btn btn-sm btn-primary">
+              Sign in
+            </Link>
+          )}
         </div>
       </div>
     </header>

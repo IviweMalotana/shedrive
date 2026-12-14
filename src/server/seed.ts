@@ -649,5 +649,9 @@ export function buildSeed(): Db {
     audit,
     escrowMatters,
     financeApplications,
+    sessions: [],
+    otpChallenges: [],
+    passkeyCredentials: [],
+    webauthnChallenges: [],
   };
 }

@@ -232,6 +232,31 @@ export type DocumentType =
 
 export type DocumentStatus = "UPLOADED" | "PENDING_REVIEW" | "VERIFIED" | "REJECTED";
 
+export type ScanStatus = "PENDING" | "CLEAN" | "INFECTED" | "FAILED";
+export type RetentionClass = "FICA" | "KYC" | "DEAL" | "DISPUTE";
+
+export const DOCUMENT_TYPES = [
+  "ID",
+  "PROOF_OF_ADDRESS",
+  "BANK_CONFIRMATION",
+  "RC1",
+  "ROADWORTHY",
+  "FINANCE_SETTLEMENT",
+  "SALE_AGREEMENT",
+  "INSPECTION_REPORT",
+  "PROOF_OF_PAYMENT",
+] as const;
+
+export interface DocumentEncryption {
+  alg: "AES-256-GCM";
+  /** Short fingerprint of the key-encryption key, for rotation. */
+  keyId: string;
+  iv: string;
+  tag: string;
+  /** Data key, wrapped with the KEK. */
+  wrappedKey: string;
+}
+
 export interface DocumentRecord {
   id: string;
   ownerType: "USER" | "VEHICLE" | "DEAL";
@@ -243,6 +268,15 @@ export interface DocumentRecord {
   uploadedAt: Iso;
   reviewedAt?: Iso;
   reviewedBy?: string;
+  mimeType?: string;
+  sizeBytes?: number;
+  /** Hash of the plaintext, for integrity checks before decryption. */
+  contentSha256?: string;
+  scanStatus?: ScanStatus;
+  retentionClass?: RetentionClass;
+  legalHold?: boolean;
+  deletedAt?: Iso;
+  encryption?: DocumentEncryption;
 }
 
 // ---------------------------------------------------------------------------

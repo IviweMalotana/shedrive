@@ -4,7 +4,9 @@ import { DealActions } from "@/components/DealActions";
 import { formatZAR, getDealView } from "@/server/services/catalog";
 import { gateStatusFor } from "@/server/services/deals";
 import { nextHappyPath, GATE_FOR_STATE, TRANSITION_ROLES } from "@/domain/deal";
-import { getSessionUser } from "@/server/session";
+import { requireUser } from "@/server/auth/guard";
+import { listDocuments } from "@/server/storage/service";
+import { DocumentUpload } from "@/components/DocumentUpload";
 
 const CASH_PATH = [
   "OFFER_ACCEPTED",
@@ -45,8 +47,9 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
 
   const nextGate = next ? GATE_FOR_STATE[next] : undefined;
   const gate = nextGate ? await gateStatusFor(deal, nextGate) : null;
-  const actor = await getSessionUser();
-  const permitted = next ? (TRANSITION_ROLES[next] ?? []).includes(actor.role) : false;
+  const actor = await requireUser(`/deals/${id}`);
+  const permitted = next ? (TRANSITION_ROLES[next] ?? []).includes(actor.user.role) : false;
+  const documents = await listDocuments("DEAL", deal.id, actor.user);
 
   return (
     <div className="container section">
@@ -128,6 +131,33 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
               </ul>
             </div>
           )}
+
+          <div className="card" style={{ padding: 26 }}>
+            <h2 style={{ fontSize: "1.4rem", marginBottom: 12 }}>Documents</h2>
+            <ul className="kicker-list">
+              {documents.map((doc) => (
+                <li key={doc.id}>
+                  <span className="tick">•</span>
+                  <span>
+                    <a href={`/api/documents/${doc.id}/download`}>{doc.type}</a>{" "}
+                    <span className="small muted">
+                      {doc.status} · scan {doc.scanStatus ?? "unknown"}
+                      {doc.sizeBytes ? ` · ${Math.round(doc.sizeBytes / 1024)} KB` : ""}
+                    </span>
+                  </span>
+                </li>
+              ))}
+              {documents.length === 0 && (
+                <li className="small muted">No documents on this deal yet.</li>
+              )}
+            </ul>
+            <div className="divider" />
+            <DocumentUpload ownerType="DEAL" ownerId={deal.id} type="SALE_AGREEMENT" />
+            <p className="small muted" style={{ marginTop: 10, marginBottom: 0 }}>
+              PDF, JPEG or PNG up to 15 MB. Scanned before encryption; stored encrypted; access is
+              logged.
+            </p>
+          </div>
         </div>
 
         <aside className="stack">
@@ -211,7 +241,7 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
             {!permitted && (
               <p className="small" style={{ color: "var(--warn)" }}>
                 This step belongs to another party ({TRANSITION_ROLES[next ?? "COMPLETED"]?.join(", ") ?? "system"}).
-                You are signed in as {actor.role}.
+                You are signed in as {actor.user.role}.
               </p>
             )}
             <DealActions dealId={deal.id} nextState={permitted ? next : null} blocked={!permitted || Boolean(gate && !gate.allowed)} />

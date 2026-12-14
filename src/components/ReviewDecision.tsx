@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { csrfHeaders } from "@/lib/csrf";
 
 export function ReviewDecision({ riskId }: { riskId: string }) {
   const router = useRouter();
@@ -18,12 +19,20 @@ export function ReviewDecision({ riskId }: { riskId: string }) {
     setError(null);
     const res = await fetch(`/api/admin/review/${riskId}`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", ...csrfHeaders() },
       body: JSON.stringify({ decision, note }),
     });
     setLoading(null);
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      window.location.href = `/login?next=${encodeURIComponent("/admin/review")}`;
+      return;
+    }
+    if (res.status === 403 && data.code === "STEP_UP_REQUIRED") {
+      window.location.href = `/step-up?next=${encodeURIComponent("/admin/review")}`;
+      return;
+    }
     if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
       setError(data.error ?? "Could not save the decision");
       return;
     }

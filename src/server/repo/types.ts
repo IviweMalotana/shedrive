@@ -11,6 +11,12 @@ import type {
   Vehicle,
 } from "@/domain/types";
 import type { EscrowMatter, FinanceApplication } from "@/domain/integrations";
+import type {
+  OtpChallenge,
+  PasskeyCredential,
+  Session,
+  WebauthnChallenge,
+} from "@/domain/auth";
 
 export interface Db {
   users: User[];
@@ -25,6 +31,10 @@ export interface Db {
   audit: AuditEvent[];
   escrowMatters: EscrowMatter[];
   financeApplications: FinanceApplication[];
+  sessions: Session[];
+  otpChallenges: OtpChallenge[];
+  passkeyCredentials: PasskeyCredential[];
+  webauthnChallenges: WebauthnChallenge[];
 }
 
 /** Collections stored as entity rows. Audit is stored separately. */
@@ -40,6 +50,10 @@ export const ENTITY_KINDS = [
   "riskAssessments",
   "escrowMatters",
   "financeApplications",
+  "sessions",
+  "otpChallenges",
+  "passkeyCredentials",
+  "webauthnChallenges",
 ] as const;
 
 export type EntityKind = (typeof ENTITY_KINDS)[number];
@@ -58,6 +72,10 @@ export function emptyDb(): Db {
     audit: [],
     escrowMatters: [],
     financeApplications: [],
+    sessions: [],
+    otpChallenges: [],
+    passkeyCredentials: [],
+    webauthnChallenges: [],
   };
 }
 
