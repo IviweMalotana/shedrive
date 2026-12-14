@@ -16,6 +16,8 @@
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.3.0",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/fraunces": "^5.3.2",
     "@simplewebauthn/browser": "^13.1.0",
     "@simplewebauthn/server": "^13.1.0",
     "next": "latest",
@@ -25,11 +27,11 @@
     "zod": "^3.24.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.49.1",
     "@types/node": "^22.10.5",
     "@types/pg": "^8.11.10",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "@playwright/test": "^1.49.1",
     "tsx": "^4.19.2",
     "typescript": "^5.7.3"
   }

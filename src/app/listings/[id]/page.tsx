@@ -17,6 +17,7 @@ export default async function ListingPage({
   const view = await getListingView(id);
   if (!view) notFound();
   const { listing, vehicle, seller, risk } = view;
+  const photo = vehicle.photos[0];
 
   const checks = [
     { label: "VIN matches RC1 and history report", ok: vehicle.history.vinMatch },
@@ -42,9 +43,13 @@ export default async function ListingPage({
           <div
             className="listing-media"
             style={{
-              background: vehicleGradient(vehicle.make),
-              height: 340,
-              borderRadius: 16,
+              background: photo
+                ? `#2b1a10 url(${photo}) center / cover no-repeat`
+                : vehicleGradient(vehicle.make),
+              height: 380,
+              borderRadius: 10,
+              border: "2px solid var(--ink)",
+              boxShadow: "8px 8px 0 var(--ink)",
               fontSize: "2rem",
             }}
           >

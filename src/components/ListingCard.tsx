@@ -3,9 +3,15 @@ import { formatKm, formatZAR, vehicleGradient, type ListingView } from "@/server
 
 export function ListingCard({ view }: { view: ListingView }) {
   const { listing, vehicle, seller, risk } = view;
+  const photo = vehicle.photos[0];
   return (
     <Link href={`/listings/${listing.id}`} className="card listing-card">
-      <div className="listing-media" style={{ background: vehicleGradient(vehicle.make) }}>
+      <div
+        className="listing-media"
+        style={{
+          backgroundImage: photo ? `url(${photo})` : vehicleGradient(vehicle.make),
+        }}
+      >
         <span className="tag pill pill-ok">Verified</span>
         <span>
           {vehicle.make} {vehicle.model}

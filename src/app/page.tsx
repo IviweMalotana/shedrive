@@ -13,7 +13,7 @@ export default async function HomePage() {
           <div>
             <p className="eyebrow">Women-only · South Africa</p>
             <h1 className="display">
-              Buy or sell a car without gambling on a stranger.
+              Buy or sell a car without <em>gambling</em> on a stranger.
             </h1>
             <p style={{ fontSize: "1.08rem", maxWidth: 560, marginTop: 18 }} className="muted">
               Every seller is identity-verified. Every car is history-checked and independently
@@ -33,8 +33,20 @@ export default async function HomePage() {
             </p>
           </div>
 
-          <div className="hero-card">
-            <p className="eyebrow" style={{ marginBottom: 14 }}>
+          <div>
+            <div className="hero-poster">
+              <span className="stamp stamp-top">Verified · 21 checks</span>
+              <span className="stamp stamp-gold stamp-bottom">Est. 2026 · Women only</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/cars/hero.jpg" alt="A classic car on an autumn road" />
+              <div className="hero-caption">
+                <span>The SheDrive standard</span>
+                <span>No. 001 / ZA</span>
+              </div>
+            </div>
+
+            <div className="hero-card">
+            <p className="eyebrow" style={{ marginBottom: 6 }}>
               The gate before any deal
             </p>
             <div className="checkline">
@@ -64,6 +76,7 @@ export default async function HomePage() {
             <div className="checkline">
               <span>Handover at an approved safe location</span>
               <span className="pill pill-warn">Enforced</span>
+            </div>
             </div>
           </div>
         </div>
