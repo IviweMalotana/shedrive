@@ -2,6 +2,44 @@ import Link from "next/link";
 import { ListingCard } from "@/components/ListingCard";
 import { listLiveListings, stats } from "@/server/services/catalog";
 
+const STEPS = [
+  {
+    n: "01",
+    t: "Create your account",
+    d: "Verify your ID and phone number, and add a bank account in your name.",
+  },
+  {
+    n: "02",
+    t: "Choose a car or list yours",
+    d: "Every listing comes with a history report, an independent inspection and a roadworthy certificate.",
+  },
+  {
+    n: "03",
+    t: "Pay through the attorney's trust account",
+    d: "The buyer pays into an independent attorney's trust account. SheDrive never holds the money.",
+  },
+  {
+    n: "04",
+    t: "Transfer and handover",
+    d: "We lodge the change of ownership, hand over at a safe location, and the attorney releases the funds after seven days.",
+  },
+];
+
+const BENEFITS = [
+  {
+    t: "Verified sellers",
+    d: "Every seller confirms their ID, phone number and bank account before listing a car.",
+  },
+  {
+    t: "Inspected vehicles",
+    d: "Each car passes a history check, a physical inspection and a roadworthy certificate before it goes live.",
+  },
+  {
+    t: "Protected payments",
+    d: "The buyer pays into an independent attorney's trust account. Funds are released only after transfer and handover.",
+  },
+];
+
 export default async function HomePage() {
   const listings = (await listLiveListings()).slice(0, 3);
   const s = await stats();
@@ -11,73 +49,49 @@ export default async function HomePage() {
       <section className="hero">
         <div className="container hero-grid">
           <div>
-            <p className="eyebrow">Women-only · South Africa</p>
+            <p className="eyebrow">Women-only car marketplace</p>
             <h1 className="display">
-              Buy or sell a car without <em>gambling</em> on a stranger.
+              Find a car you can trust. Sell one without the risk.
             </h1>
-            <p style={{ fontSize: "1.08rem", maxWidth: 560, marginTop: 18 }} className="muted">
-              Every seller is identity-verified. Every car is history-checked and independently
-              inspected. The money sits in an attorney&apos;s trust account until the keys and the
-              paperwork have changed hands.
+            <p className="hero-copy">
+              SheDrive is a women-only marketplace for buying and selling used cars in South
+              Africa. Every seller is verified, every car is inspected, and your money stays in an
+              attorney&apos;s trust account until the transfer is complete.
             </p>
-            <div className="row" style={{ marginTop: 26 }}>
-              <Link href="/browse" className="btn btn-primary">
-                Browse verified cars
+
+            <form className="search-bar" action="/browse" method="get">
+              <label className="search-field">
+                <span className="label">Make or model</span>
+                <input className="input" name="make" placeholder="e.g. BMW, Ranger" />
+              </label>
+              <label className="search-field">
+                <span className="label">Maximum price</span>
+                <select className="select" name="max" defaultValue="">
+                  <option value="">Any price</option>
+                  <option value="200000">R200 000</option>
+                  <option value="300000">R300 000</option>
+                  <option value="500000">R500 000</option>
+                  <option value="800000">R800 000</option>
+                </select>
+              </label>
+              <button className="btn btn-primary" type="submit">
+                Search cars
+              </button>
+            </form>
+
+            <div className="row" style={{ marginTop: 22 }}>
+              <Link href="/browse" className="btn">
+                Browse all cars
               </Link>
-              <Link href="/sell" className="btn">
+              <Link href="/sell" className="btn btn-ghost">
                 Sell your car
               </Link>
             </div>
-            <p className="small muted" style={{ marginTop: 18 }}>
-              No cash. No off-platform EFTs. No “send a deposit to secure it”.
-            </p>
           </div>
 
-          <div>
-            <div className="hero-poster">
-              <span className="stamp stamp-top">Verified · 21 checks</span>
-              <span className="stamp stamp-gold stamp-bottom">Est. 2026 · Women only</span>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/cars/hero.jpg" alt="A classic car on an autumn road" />
-              <div className="hero-caption">
-                <span>The SheDrive standard</span>
-                <span>No. 001 / ZA</span>
-              </div>
-            </div>
-
-            <div className="hero-card">
-            <p className="eyebrow" style={{ marginBottom: 6 }}>
-              The gate before any deal
-            </p>
-            <div className="checkline">
-              <span>Identity + liveness</span>
-              <span className="pill pill-ok">Required</span>
-            </div>
-            <div className="checkline">
-              <span>Women-only membership</span>
-              <span className="pill pill-ok">Required</span>
-            </div>
-            <div className="checkline">
-              <span>VIN, stolen &amp; write-off check</span>
-              <span className="pill pill-ok">Required</span>
-            </div>
-            <div className="checkline">
-              <span>Finance settlement verified with bank</span>
-              <span className="pill pill-ok">Required</span>
-            </div>
-            <div className="checkline">
-              <span>Independent inspection + roadworthy</span>
-              <span className="pill pill-ok">Required</span>
-            </div>
-            <div className="checkline">
-              <span>Funds in attorney trust</span>
-              <span className="pill pill-ok">Required</span>
-            </div>
-            <div className="checkline">
-              <span>Handover at an approved safe location</span>
-              <span className="pill pill-warn">Enforced</span>
-            </div>
-            </div>
+          <div className="hero-poster">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/cars/hero.jpg" alt="A classic car on an open road" />
           </div>
         </div>
       </section>
@@ -88,19 +102,19 @@ export default async function HomePage() {
             <div className="panel">
               <div className="stat">{s.liveListings}</div>
               <p className="small muted" style={{ margin: 0 }}>
-                live, fully verified listings
+                verified cars for sale
               </p>
             </div>
             <div className="panel">
               <div className="stat">21</div>
               <p className="small muted" style={{ margin: 0 }}>
-                automated fraud checks per listing
+                checks on every listing
               </p>
             </div>
             <div className="panel">
               <div className="stat">R0</div>
               <p className="small muted" style={{ margin: 0 }}>
-                client money held by the platform
+                of client money held by SheDrive
               </p>
             </div>
           </div>
@@ -111,11 +125,11 @@ export default async function HomePage() {
         <div className="container">
           <div className="between" style={{ marginBottom: 26 }}>
             <div>
-              <p className="eyebrow">Fresh listings</p>
-              <h2 style={{ fontSize: "2rem" }}>Cars with receipts</h2>
+              <p className="eyebrow">New listings</p>
+              <h2 className="section-title">Featured cars</h2>
             </div>
             <Link href="/browse" className="btn btn-sm">
-              View all
+              View all cars
             </Link>
           </div>
           <div className="grid grid-3">
@@ -129,36 +143,15 @@ export default async function HomePage() {
       <section className="section" style={{ background: "var(--paper-2)" }}>
         <div className="container">
           <p className="eyebrow">How it works</p>
-          <h2 style={{ fontSize: "2rem", marginBottom: 30 }}>Four controlled steps</h2>
+          <h2 className="section-title" style={{ marginBottom: 30 }}>
+            How SheDrive works
+          </h2>
           <div className="grid grid-2">
-            {[
-              {
-                n: "01",
-                t: "Verify",
-                d: "ID, liveness, bank account and women-only membership. A human reviews anything the rules engine flags.",
-              },
-              {
-                n: "02",
-                t: "Prove the car",
-                d: "VIN and engine match, stolen and write-off checks, finance settlement, mileage history, then a physical inspection and roadworthy.",
-              },
-              {
-                n: "03",
-                t: "Secure the money",
-                d: "The buyer pays into an independent attorney's trust account. We never touch the funds. Release conditions are written into the mandate.",
-              },
-              {
-                n: "04",
-                t: "Transfer and hand over",
-                d: "Ownership is lodged, handover happens at an approved safe location, a seven-day dispute window runs, then the attorney releases.",
-              },
-            ].map((step) => (
-              <div key={step.n} className="card" style={{ padding: 26 }}>
-                <div className="eyebrow">{step.n}</div>
-                <h3 style={{ fontSize: "1.3rem", marginBottom: 8 }}>{step.t}</h3>
-                <p className="muted" style={{ margin: 0 }}>
-                  {step.d}
-                </p>
+            {STEPS.map((step) => (
+              <div key={step.n} className="card step-card">
+                <div className="step-number">{step.n}</div>
+                <h3>{step.t}</h3>
+                <p className="muted">{step.d}</p>
               </div>
             ))}
           </div>
@@ -166,62 +159,35 @@ export default async function HomePage() {
       </section>
 
       <section className="section">
-        <div className="container hero-grid">
-          <div>
-            <p className="eyebrow">Anti-scam by design</p>
-            <h2 style={{ fontSize: "2rem", marginBottom: 16 }}>
-              The controls are in the plumbing, not the fine print.
-            </h2>
-            <p className="muted">
-              Screenshots are not proof of payment. A verified badge is not a vibe. Every
-              decision is a named rule with evidence attached, written to a hash-chained audit
-              log that staff cannot quietly edit.
-            </p>
-            <ul className="kicker-list" style={{ marginTop: 18 }}>
-              <li>
-                <span className="tick">✓</span> Bank details frozen for 24 hours before payout
-              </li>
-              <li>
-                <span className="tick">✓</span> Third-party payers blocked automatically
-              </li>
-              <li>
-                <span className="tick">✓</span> Release refused until ownership is lodged
-              </li>
-              <li>
-                <span className="tick">✓</span> Human review for every hard block, with appeal
-              </li>
-            </ul>
-          </div>
-          <div className="panel-dark">
-            <p className="eyebrow" style={{ color: "#e7c98f" }}>
-              Rule example
-            </p>
-            <h3 style={{ fontSize: "1.35rem" }}>TXN-001 · Release before transfer</h3>
-            <p className="small" style={{ marginTop: 10 }}>
-              A seller asks for the money before the change of ownership is lodged. The gate
-              refuses, the escrow attorney is notified, and the case lands in the Trust &amp;
-              Safety queue with the deal history attached.
-            </p>
-            <div className="divider" style={{ background: "rgba(255,255,255,0.15)" }} />
-            <p className="small" style={{ margin: 0 }}>
-              <strong>Decision:</strong> BLOCK · <strong>Weight:</strong> 100 ·{" "}
-              <strong>Override:</strong> admin only, with reason
-            </p>
+        <div className="container">
+          <p className="eyebrow">Why SheDrive</p>
+          <h2 className="section-title" style={{ marginBottom: 30 }}>
+            Why buy with SheDrive
+          </h2>
+          <div className="grid grid-3">
+            {BENEFITS.map((b) => (
+              <div key={b.t} className="card benefit-card">
+                <h3>{b.t}</h3>
+                <p className="muted">{b.d}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
       <section className="section-tight">
         <div className="container">
-          <div className="panel" style={{ textAlign: "center", padding: 48 }}>
-            <h2 style={{ fontSize: "2rem", marginBottom: 10 }}>
-              Ready to sell without the fear?
-            </h2>
-            <p className="muted" style={{ maxWidth: 520, margin: "0 auto 22px" }}>
-              List in about 12 minutes. We will tell you exactly what is missing before your car
-              goes live.
-            </p>
-            <Link href="/sell" className="btn btn-primary">
+          <div className="panel-dark sell-band">
+            <div>
+              <p className="eyebrow">Selling your car</p>
+              <h2 className="section-title">Sell your car with confidence</h2>
+              <p style={{ maxWidth: 560, marginBottom: 0 }}>
+                List your car in minutes. We check its history, arrange the inspection and handle
+                the paperwork, while the buyer&apos;s payment sits safely in an attorney&apos;s
+                trust account.
+              </p>
+            </div>
+            <Link href="/sell" className="btn btn-gold">
               Start your listing
             </Link>
           </div>

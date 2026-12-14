@@ -85,7 +85,7 @@ export default async function ListingPage({
             ))}
           </div>
 
-          <h2 style={{ fontSize: "1.5rem", marginTop: 34 }}>The seller&apos;s story</h2>
+          <h2 style={{ fontSize: "1.5rem", marginTop: 34 }}>About this car</h2>
           <p className="muted">{listing.description}</p>
 
           <h2 style={{ fontSize: "1.5rem", marginTop: 30 }}>What we verified</h2>
@@ -140,7 +140,7 @@ export default async function ListingPage({
           <div className="listing-price" style={{ fontSize: "2rem" }}>
             {formatZAR(listing.askPriceCents)}
           </div>
-          <p className="small muted">Asking price · negotiation happens in-app</p>
+          <p className="small muted">Asking price</p>
 
           <div className="divider" />
 

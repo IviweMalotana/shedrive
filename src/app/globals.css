@@ -687,21 +687,37 @@ p {
     var(--paper);
 }
 
-.hero::after {
-  content: "SHE · DRIVE · SHE · DRIVE · SHE · DRIVE · SHE · DRIVE · SHE · DRIVE · SHE · DRIVE ·";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -2px;
-  padding: 8px 0;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.26em;
-  white-space: nowrap;
-  overflow: hidden;
-  opacity: 0.92;
+.hero-copy {
+  font-size: 1.08rem;
+  max-width: 560px;
+  margin-top: 18px;
+  color: var(--muted);
+}
+
+.search-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+  padding: 16px;
+  background: var(--white);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-hard);
+  max-width: 620px;
+}
+
+.search-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 170px;
+}
+
+.search-field .input,
+.search-field .select {
+  padding: 10px 12px;
 }
 
 .hero-grid {
@@ -733,18 +749,17 @@ p {
   border-radius: 10px;
   background: var(--white);
   box-shadow: var(--shadow-hard-lg);
-  padding: 10px;
-  transform: rotate(1.2deg);
+  padding: 12px;
 }
 
 .hero-poster img {
   display: block;
   width: 100%;
-  height: 300px;
+  height: 330px;
   object-fit: cover;
   border-radius: 4px;
   border: 2px solid var(--ink);
-  filter: sepia(0.22) saturate(1.05) contrast(1.04);
+  filter: sepia(0.2) saturate(1.05) contrast(1.04);
 }
 
 .hero-poster .stamp {
@@ -836,6 +851,47 @@ p {
   border: 1px solid var(--line);
   padding: 2px 6px;
   border-radius: 4px;
+}
+
+/* --- Sections & cards --------------------------------------------------- */
+
+.section-title {
+  font-size: clamp(1.9rem, 3vw, 2.4rem);
+  line-height: 1.05;
+}
+
+.step-card {
+  padding: 28px;
+  box-shadow: var(--shadow-hard);
+}
+
+.step-card h3 {
+  font-size: 1.35rem;
+  margin: 14px 0 8px;
+}
+
+.step-card p:last-child,
+.benefit-card p:last-child {
+  margin-bottom: 0;
+}
+
+.benefit-card {
+  padding: 28px;
+  background: var(--paper-2);
+}
+
+.benefit-card h3 {
+  font-size: 1.3rem;
+  margin-bottom: 10px;
+}
+
+.sell-band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  flex-wrap: wrap;
+  padding: 38px 40px;
 }
 
 /* --- Retro flourishes --------------------------------------------------- */
