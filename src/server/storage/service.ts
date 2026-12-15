@@ -111,13 +111,13 @@ export async function uploadDocument(
   input: UploadDocumentInput,
 ): Promise<UploadDocumentResult> {
   const { bytes } = input;
-  if (bytes.length === 0) throw new DocumentError("File is empty", 400);
-  if (bytes.length > MAX_DOCUMENT_BYTES) throw new DocumentError("File is larger than 15 MB", 413);
+  if (bytes.length === 0) throw new DocumentError("that file is empty", 400);
+  if (bytes.length > MAX_DOCUMENT_BYTES) throw new DocumentError("that file is over 15 mb", 413);
   if (!ALLOWED_MIME[input.mimeType]) {
-    throw new DocumentError("Only PDF, JPEG and PNG documents are accepted", 415);
+    throw new DocumentError("pdf, jpg or png only", 415);
   }
   if (!sniffMatches(input.mimeType, bytes)) {
-    throw new DocumentError("File content does not match its type", 415);
+    throw new DocumentError("that file doesn't match its type", 415);
   }
 
   const repo = await getRepo();
@@ -131,7 +131,7 @@ export async function uploadDocument(
       db.deals.some(
         (d) => d.id === input.ownerId && (d.buyerId === input.actor.id || d.sellerId === input.actor.id),
       ));
-  if (!authorised) throw new DocumentError("You cannot attach a document to that record", 403);
+  if (!authorised) throw new DocumentError("you can't attach a doc to that", 403);
 
   const now = new Date().toISOString();
   const id = `doc_${randomUUID()}`;
@@ -240,19 +240,19 @@ export async function readDocument(
 ): Promise<{ record: DocumentRecord; bytes: Buffer }> {  const repo = await getRepo();
   const db = await repo.loadAll();
   const record = db.documents.find((d) => d.id === id);
-  if (!record || record.deletedAt) throw new DocumentError("Document not found", 404);
-  if (!canAccess(record, actor, db)) throw new DocumentError("Not allowed", 403);
-  if (!record.encryption) throw new DocumentError("Document has no encrypted content", 409);
+  if (!record || record.deletedAt) throw new DocumentError("doc not found", 404);
+  if (!canAccess(record, actor, db)) throw new DocumentError("not allowed", 403);
+  if (!record.encryption) throw new DocumentError("this doc has no file attached", 409);
 
   const ciphertext = await blobStore().get(record.storageKey);
   let bytes: Buffer;
   try {
     bytes = decryptDocument(ciphertext, record.encryption, documentKek());
   } catch {
-    throw new DocumentError("Document failed its integrity check", 409);
+    throw new DocumentError("this file failed its integrity check", 409);
   }
   if (record.contentSha256 && sha256Bytes(bytes) !== record.contentSha256) {
-    throw new DocumentError("Document failed its integrity check", 409);
+    throw new DocumentError("this file failed its integrity check", 409);
   }
 
   await recordAudit(
@@ -279,15 +279,15 @@ export async function deleteDocument(
   const repo = await getRepo();
   const db = await repo.loadAll();
   const record = db.documents.find((d) => d.id === id);
-  if (!record || record.deletedAt) throw new DocumentError("Document not found", 404);
+  if (!record || record.deletedAt) throw new DocumentError("doc not found", 404);
   if (actor.role !== "ADMIN" && !canAccess(record, actor, db)) {
-    throw new DocumentError("Not allowed", 403);
+    throw new DocumentError("not allowed", 403);
   }
-  if (record.legalHold) throw new DocumentError("Document is under legal hold", 409);
+  if (record.legalHold) throw new DocumentError("this doc is on legal hold", 409);
   if (!isDeletable(record, now)) {
     const until = retentionUntil(record);
     throw new DocumentError(
-      until ? `Retained until ${until.toISOString()}` : "Retention does not permit deletion",
+      until ? `still retained until ${until.toISOString().slice(0, 10)}` : "retention doesn't allow deletion yet",
       409,
     );
   }

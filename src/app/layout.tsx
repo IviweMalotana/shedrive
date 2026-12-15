@@ -6,11 +6,11 @@ import { getSessionUser } from "@/server/session";
 
 export const metadata: Metadata = {
   title: {
-    default: "SheDrive — the verified car marketplace for women",
+    default: "SheDrive — lemme find your next car",
     template: "%s · SheDrive",
   },
   description:
-    "A women-only car marketplace for South Africa. Verified sellers, inspected vehicles, attorney trust escrow, and a handover protocol designed around safety.",
+    "the women-only car marketplace · verified sellers · inspected cars · trust-account payments",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -28,23 +28,23 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   <span className="brand-mark">S</span> SheDrive
                 </div>
                 <p className="small">
-                  Women-only car marketplace
+                  women-only car marketplace
                   <br />
-                  Verified sellers · Inspected cars · Trust-account payments
+                  verified sellers · inspected cars · trust-account payments
                   <br />
-                  SheDrive does not lend money or give financial advice
+                  SheDrive doesn&apos;t lend money or give financial advice
                 </p>
               </div>
               <div className="row" style={{ gap: 28 }}>
-                <Link href="/trust">Trust &amp; safety</Link>
-                <Link href="/legal/terms">Terms</Link>
-                <Link href="/legal/privacy">Privacy (POPIA)</Link>
-                <Link href="/legal/complaints">Complaints</Link>
+                <Link href="/trust">trust &amp; safety</Link>
+                <Link href="/legal/terms">terms</Link>
+                <Link href="/legal/privacy">privacy (popia)</Link>
+                <Link href="/legal/complaints">complaints</Link>
               </div>
             </div>
             <div className="divider" />
             <p className="small" style={{ margin: 0 }}>
-              © {new Date().getFullYear()} SheDrive. Cape Town · Johannesburg.
+              © {new Date().getFullYear()} SheDrive · cape town · johannesburg
             </p>
           </div>
         </footer>

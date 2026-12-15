@@ -14,13 +14,13 @@ const schema = z.object({
 
 export async function POST(request: Request) {
   const auth = await getAuth();
-  if (!auth) return NextResponse.json({ error: "Sign in first" }, { status: 401 });
+  if (!auth) return NextResponse.json({ error: "sign in first" }, { status: 401 });
   if (!assertCsrf(request)) {
-    return NextResponse.json({ error: "CSRF check failed" }, { status: 403 });
+    return NextResponse.json({ error: "security check failed · refresh + try again" }, { status: 403 });
   }
 
   const parsed = schema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: "that request didn't work" }, { status: 400 });
 
   try {
     const { userId } = await finishAuthentication(

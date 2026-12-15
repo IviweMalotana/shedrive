@@ -5,9 +5,9 @@ import { startAuthentication } from "@/server/auth/webauthn";
 
 export async function POST(request: Request) {
   const auth = await getAuth();
-  if (!auth) return NextResponse.json({ error: "Sign in first" }, { status: 401 });
+  if (!auth) return NextResponse.json({ error: "sign in first" }, { status: 401 });
   if (!assertCsrf(request)) {
-    return NextResponse.json({ error: "CSRF check failed" }, { status: 403 });
+    return NextResponse.json({ error: "security check failed · refresh + try again" }, { status: 403 });
   }
 
   try {

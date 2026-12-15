@@ -66,9 +66,9 @@ export function computeTrustTier(input: TrustInput): TrustResult {
 }
 
 export const TIER_LABELS: Record<TrustTier, string> = {
-  0: "Registered",
-  1: "Identity verified",
-  2: "Verified seller",
-  3: "Verified vehicle",
-  4: "Escrow ready",
+  0: "registered",
+  1: "id verified",
+  2: "verified seller",
+  3: "verified car",
+  4: "escrow ready",
 };

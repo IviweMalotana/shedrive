@@ -56,7 +56,7 @@ export async function requestOtp(input: OtpRequestInput): Promise<OtpRequestResu
 
   await smsSender().send(
     phone,
-    `Your SheDrive verification code is ${code}. It expires in 5 minutes. Do not share it.`,
+    `your SheDrive code is ${code} · expires in 5 min · don't share it`,
   );
 
   const echo =

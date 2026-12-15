@@ -40,17 +40,17 @@ export async function POST(request: Request) {
   const parsed = createSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "Invalid listing", issues: parsed.error.flatten().fieldErrors },
+      { error: "something's off with that listing", issues: parsed.error.flatten().fieldErrors },
       { status: 400 },
     );
   }
 
   const user = await getSessionUser();
   if (!user) {
-    return NextResponse.json({ error: "Sign in to create a listing" }, { status: 401 });
+    return NextResponse.json({ error: "sign in first" }, { status: 401 });
   }
   if (!assertCsrf(request)) {
-    return NextResponse.json({ error: "CSRF check failed" }, { status: 403 });
+    return NextResponse.json({ error: "security check failed · refresh + try again" }, { status: 403 });
   }
   const result = await createListing({ sellerId: user.id, ...parsed.data });
 

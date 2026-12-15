@@ -27,7 +27,7 @@ export default function StepUpForm() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "Could not send a code");
+        setError(data.error ?? "couldn't send a code");
         return;
       }
       setChallengeId(data.challengeId);
@@ -49,7 +49,7 @@ export default function StepUpForm() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "Invalid code");
+        setError(data.error ?? "that code didn't work");
         return;
       }
       window.location.href = nextPath();
@@ -69,7 +69,7 @@ export default function StepUpForm() {
       });
       const options = await optionsRes.json();
       if (!optionsRes.ok) {
-        setError(options.error ?? "No passkey available");
+        setError(options.error ?? "no passkey on this account yet");
         return;
       }
       const assertion = await startAuthentication({ optionsJSON: options.options });
@@ -80,12 +80,12 @@ export default function StepUpForm() {
       });
       const data = await verifyRes.json();
       if (!verifyRes.ok) {
-        setError(data.error ?? "Passkey check failed");
+        setError(data.error ?? "passkey check didn't work");
         return;
       }
       window.location.href = nextPath();
     } catch {
-      setError("Passkey check was cancelled or is not available on this device");
+      setError("passkey check was cancelled or isn't available on this device");
     } finally {
       setBusy(null);
     }
@@ -93,7 +93,7 @@ export default function StepUpForm() {
 
   return (
     <div className="narrow section">
-      <p className="eyebrow">Security check</p>
+      <p className="eyebrow">security check</p>
       <h1 style={{ fontSize: "2.2rem" }}>confirm it&apos;s you</h1>
       <p className="muted">
         releasing escrow, refunding or overriding a risk decision needs a fresh check · valid for
@@ -103,13 +103,13 @@ export default function StepUpForm() {
       <div className="card" style={{ padding: 26, marginTop: 24 }}>
         {!challengeId ? (
           <button className="btn btn-primary" onClick={request} disabled={busy !== null}>
-            {busy === "request" ? "Sending…" : "Send a code to my phone"}
+            {busy === "request" ? "sending…" : "text me a code"}
           </button>
         ) : (
           <>
             <div className="field">
               <label className="label" htmlFor="code">
-                6-digit code
+                your 6-digit code
               </label>
               <input
                 id="code"
@@ -123,7 +123,7 @@ export default function StepUpForm() {
             </div>
             {devCode && (
               <div className="panel" style={{ marginBottom: 16 }}>
-                <span className="small muted">Verification code: </span>
+                <span className="small muted">your code: </span>
                 <strong className="code">{devCode}</strong>
               </div>
             )}
@@ -132,7 +132,7 @@ export default function StepUpForm() {
               onClick={verify}
               disabled={busy !== null || code.length !== 6}
             >
-              {busy === "verify" ? "Verifying…" : "Confirm"}
+              {busy === "verify" ? "checking…" : "that's me"}
             </button>
           </>
         )}
@@ -142,7 +142,7 @@ export default function StepUpForm() {
 
         <div className="divider" />
         <button className="btn" onClick={passkey} disabled={busy !== null}>
-          {busy === "passkey" ? "Waiting for your device…" : "Use a passkey"}
+          {busy === "passkey" ? "waiting for your device…" : "use a passkey instead"}
         </button>
         <p className="small muted" style={{ marginTop: 10, marginBottom: 0 }}>
           admins + attorneys with a passkey use it for money actions

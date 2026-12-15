@@ -7,7 +7,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const auth = await getAuth();
-  if (!auth) return NextResponse.json({ error: "Sign in first" }, { status: 401 });
+  if (!auth) return NextResponse.json({ error: "sign in first" }, { status: 401 });
 
   const { id } = await params;
   try {
@@ -24,6 +24,6 @@ export async function GET(
     if (error instanceof DocumentError) {
       return NextResponse.json({ error: error.message }, { status: error.status });
     }
-    return NextResponse.json({ error: "Download failed" }, { status: 500 });
+    return NextResponse.json({ error: "download didn't work" }, { status: 500 });
   }
 }

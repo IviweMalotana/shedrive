@@ -83,7 +83,7 @@ export default async function HomePage() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/cars/hero.jpg" alt="A classic car on an open road" />
             <div className="hero-overlay">
-              <p className="hero-tag">Women-only car marketplace</p>
+              <p className="hero-tag">women-only car marketplace</p>
               <h1>lemme find your next car</h1>
               <p className="hero-line">id-verified sellers · inspected cars · trust-account payments</p>
             </div>
@@ -91,13 +91,13 @@ export default async function HomePage() {
 
           <form className="search-bar hero-search" action="/browse" method="get">
             <label className="search-field">
-              <span className="label">Make or model</span>
+              <span className="label">make or model</span>
               <input className="input" name="make" placeholder="e.g. BMW, Ranger" />
             </label>
             <label className="search-field">
-              <span className="label">Maximum price</span>
+              <span className="label">max price</span>
               <select className="select" name="max" defaultValue="">
-                <option value="">Any price</option>
+                <option value="">any price</option>
                 <option value="200000">R200 000</option>
                 <option value="300000">R300 000</option>
                 <option value="500000">R500 000</option>
@@ -160,7 +160,7 @@ export default async function HomePage() {
           <div className="between" style={{ marginBottom: 26 }}>
             <div>
               <p className="eyebrow">current faves</p>
-              <h2 className="section-title">Featured cars</h2>
+              <h2 className="section-title">featured cars</h2>
             </div>
             <Link href="/browse" className="btn btn-sm">
               shop all cars
@@ -178,7 +178,7 @@ export default async function HomePage() {
         <div className="container">
           <p className="eyebrow">how it works</p>
           <h2 className="section-title" style={{ marginBottom: 30 }}>
-            How SheDrive works
+            how SheDrive works
           </h2>
           <div className="grid grid-2">
             {STEPS.map((step) => (
@@ -196,7 +196,7 @@ export default async function HomePage() {
         <div className="container">
           <p className="eyebrow">the good stuff</p>
           <h2 className="section-title" style={{ marginBottom: 30 }}>
-            Why buy with SheDrive
+            why buy with SheDrive
           </h2>
           <div className="grid grid-3">
             {BENEFITS.map((b) => (
@@ -214,7 +214,7 @@ export default async function HomePage() {
           <div className="panel-dark sell-band">
             <div>
               <p className="eyebrow">selling your car</p>
-              <h2 className="section-title">Ready to sell your car?</h2>
+              <h2 className="section-title">ready to sell your car?</h2>
               <p style={{ maxWidth: 580, marginBottom: 0 }}>
                 list in minutes · history check and inspection arranged · payment held in trust
               </p>

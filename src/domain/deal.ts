@@ -205,3 +205,37 @@ export function nextHappyPath(
   if (index === -1) return null;
   return path[index + 1] ?? null;
 }
+
+/** Human labels used in the deal room. Lowercase on purpose. */
+export const DEAL_STATE_LABELS: Record<DealState, string> = {
+  OFFER_ACCEPTED: "offer accepted",
+  BUYER_VERIFIED: "buyer verified",
+  FINANCE_APPLIED: "finance applied",
+  FINANCE_APPROVED: "finance approved",
+  SALE_AGREEMENT_SIGNED: "agreement signed",
+  INSPECTION_PASSED: "inspection passed",
+  FUNDS_SECURED: "funds in trust",
+  TRANSFER_LODGED: "ownership lodged",
+  HANDOVER_CONFIRMED: "handover done",
+  FUNDS_RELEASED: "funds released",
+  COMPLETED: "done",
+  DISPUTED: "in dispute",
+  REFUNDED: "refunded",
+  CANCELLED: "cancelled",
+};
+
+export const NEXT_ACTION_LABELS: Partial<Record<DealState, string>> = {
+  BUYER_VERIFIED: "verify the buyer",
+  FINANCE_APPLIED: "apply for finance",
+  FINANCE_APPROVED: "confirm finance",
+  SALE_AGREEMENT_SIGNED: "sign the agreement",
+  INSPECTION_PASSED: "mark inspection passed",
+  FUNDS_SECURED: "confirm the money's in trust",
+  TRANSFER_LODGED: "lodge the transfer",
+  HANDOVER_CONFIRMED: "confirm handover",
+  FUNDS_RELEASED: "release the funds",
+  COMPLETED: "wrap it up",
+  DISPUTED: "open a dispute",
+  REFUNDED: "refund the buyer",
+  CANCELLED: "cancel the deal",
+};

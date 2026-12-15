@@ -17,7 +17,7 @@ export function LogoutButton() {
 
   return (
     <button className="btn btn-sm btn-ghost" onClick={logout}>
-      Sign out
+      sign out
     </button>
   );
 }

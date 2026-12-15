@@ -5,7 +5,7 @@ import { sha256Hex } from "@/server/auth/crypto";
 
 export async function POST(request: Request) {
   if (!assertCsrf(request)) {
-    return NextResponse.json({ error: "CSRF check failed" }, { status: 403 });
+    return NextResponse.json({ error: "security check failed · refresh + try again" }, { status: 403 });
   }
   const token = readCookie(request, SESSION_COOKIE);
   if (token) {

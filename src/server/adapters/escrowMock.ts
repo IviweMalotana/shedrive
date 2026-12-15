@@ -20,12 +20,12 @@ export class MockAttorneyEscrow implements AttorneyEscrowAdapter {
       trustAccountRef: process.env.ATTORNEY_TRUST_ACCOUNT_REF ?? "TRUST-ACC-6204-8817",
       status: "AWAITING_FUNDS",
       conditions: [
-        "Cleared funds received into the firm's trust account",
-        "Sale agreement signed by both parties",
-        "Roadworthy certificate and inspection report on file",
-        "Change of ownership lodged with the licensing authority",
-        "Handover confirmed by buyer and seller",
-        "7-day dispute window elapsed",
+        "cleared funds in trust",
+        "sale agreement signed",
+        "roadworthy + inspection on file",
+        "ownership transfer lodged",
+        "handover confirmed",
+        "7-day dispute window passed",
       ],
       createdAt: new Date().toISOString(),
     };

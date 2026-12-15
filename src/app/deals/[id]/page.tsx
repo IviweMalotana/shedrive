@@ -3,7 +3,12 @@ import { notFound } from "next/navigation";
 import { DealActions } from "@/components/DealActions";
 import { formatZAR, getDealView } from "@/server/services/catalog";
 import { gateStatusFor } from "@/server/services/deals";
-import { nextHappyPath, GATE_FOR_STATE, TRANSITION_ROLES } from "@/domain/deal";
+import {
+  DEAL_STATE_LABELS,
+  GATE_FOR_STATE,
+  TRANSITION_ROLES,
+  nextHappyPath,
+} from "@/domain/deal";
 import { requireUser } from "@/server/auth/guard";
 import { listDocuments } from "@/server/storage/service";
 import { DocumentUpload } from "@/components/DocumentUpload";
@@ -54,29 +59,29 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
   return (
     <div className="container section">
       <Link href={`/listings/${deal.listingId}`} className="small muted">
-        ← Back to listing
+        ← back to listing
       </Link>
 
       <div className="between" style={{ marginTop: 14, marginBottom: 26 }}>
         <div>
-          <p className="eyebrow">Deal room</p>
+          <p className="eyebrow">deal room</p>
           <h1 style={{ fontSize: "2.2rem" }}>
             {vehicle.year} {vehicle.make} {vehicle.model}
           </h1>
           <p className="muted">
-            {deal.paymentRoute === "BANK_FINANCE" ? "Bank-financed" : "Attorney trust escrow"} ·{" "}
+            {deal.paymentRoute === "BANK_FINANCE" ? "bank-financed" : "attorney trust escrow"} ·{" "}
             {formatZAR(deal.agreedPriceCents)}
           </p>
         </div>
         <span className={dispute ? "pill pill-danger" : "pill pill-warn"}>
-          {dispute ? "Dispute open" : deal.state.replaceAll("_", " ")}
+          {dispute ? "in dispute" : DEAL_STATE_LABELS[deal.state]}
         </span>
       </div>
 
       <div className="hero-grid" style={{ alignItems: "start" }}>
         <div className="stack">
           <div className="card" style={{ padding: 26 }}>
-            <h2 style={{ fontSize: "1.4rem", marginBottom: 18 }}>Deal timeline</h2>
+            <h2 style={{ fontSize: "1.4rem", marginBottom: 18 }}>the journey</h2>
             <ul className="timeline">
               {path.map((state, i) => {
                 const done = currentIndex >= 0 && i < currentIndex;
@@ -84,10 +89,10 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
                 return (
                   <li key={state} className={done ? "done" : current ? "current" : ""}>
                     <div style={{ fontWeight: current ? 700 : 500 }}>
-                      {state.replaceAll("_", " ")}
+                      {DEAL_STATE_LABELS[state as keyof typeof DEAL_STATE_LABELS]}
                     </div>
                     <div className="small muted">
-                      {done ? "Complete" : current ? "In progress" : "Pending"}
+                      {done ? "done" : current ? "up next" : "later"}
                     </div>
                   </li>
                 );
@@ -96,15 +101,15 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
           </div>
 
           <div className="card" style={{ padding: 26 }}>
-            <h2 style={{ fontSize: "1.4rem", marginBottom: 12 }}>Event log</h2>
+            <h2 style={{ fontSize: "1.4rem", marginBottom: 12 }}>what&apos;s happened so far</h2>
             <ul className="kicker-list">
               {[...deal.history].reverse().map((e, i) => (
                 <li key={`${e.at}-${i}`}>
                   <span className="tick">•</span>
                   <span>
-                    <strong>{e.to.replaceAll("_", " ")}</strong>{" "}
+                    <strong>{DEAL_STATE_LABELS[e.to]}</strong>{" "}
                     <span className="muted small">
-                      {new Date(e.at).toLocaleDateString("en-ZA")} · {e.actorRole}
+                      {new Date(e.at).toLocaleDateString("en-ZA")} · {e.actorRole.toLowerCase()}
                     </span>
                     <br />
                     <span className="small muted">{e.note}</span>
@@ -116,7 +121,7 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
 
           {risk && risk.signals.length > 0 && (
             <div className="card" style={{ padding: 26 }}>
-              <h2 style={{ fontSize: "1.4rem", marginBottom: 12 }}>Risk signals on this deal</h2>
+              <h2 style={{ fontSize: "1.4rem", marginBottom: 12 }}>what got flagged</h2>
               <ul className="kicker-list">
                 {risk.signals.map((s) => (
                   <li key={s.ruleId}>
@@ -133,7 +138,7 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
           )}
 
           <div className="card" style={{ padding: 26 }}>
-            <h2 style={{ fontSize: "1.4rem", marginBottom: 12 }}>Documents</h2>
+            <h2 style={{ fontSize: "1.4rem", marginBottom: 12 }}>your docs</h2>
             <ul className="kicker-list">
               {documents.map((doc) => (
                 <li key={doc.id}>
@@ -145,39 +150,38 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
                       <strong>{doc.type}</strong>
                     )}{" "}
                     <span className="small muted">
-                      {doc.status} · scan {doc.scanStatus ?? "unknown"}
-                      {doc.sizeBytes ? ` · ${Math.round(doc.sizeBytes / 1024)} KB` : ""}
+                      {doc.status.toLowerCase()} · scan {(doc.scanStatus ?? "unknown").toLowerCase()}
+                      {doc.sizeBytes ? ` · ${Math.round(doc.sizeBytes / 1024)} kb` : ""}
                     </span>
                   </span>
                 </li>
               ))}
               {documents.length === 0 && (
-                <li className="small muted">No documents on this deal yet.</li>
+                <li className="small muted">no docs yet</li>
               )}
             </ul>
             <div className="divider" />
             <DocumentUpload ownerType="DEAL" ownerId={deal.id} type="SALE_AGREEMENT" />
             <p className="small muted" style={{ marginTop: 10, marginBottom: 0 }}>
-              PDF, JPEG or PNG up to 15 MB. Scanned before encryption; stored encrypted; access is
-              logged.
+              pdf, jpg or png up to 15 mb · scanned before encryption · access is logged
             </p>
           </div>
         </div>
 
         <aside className="stack">
           <div className="panel-dark">
-            <p className="eyebrow" style={{ color: "#e7c98f" }}>
-              {deal.paymentRoute === "BANK_FINANCE" ? "Bank finance" : "Attorney trust"}
+            <p className="eyebrow">
+              {deal.paymentRoute === "BANK_FINANCE" ? "bank finance" : "attorney trust"}
             </p>
             <h3 style={{ fontSize: "1.4rem" }}>
               {deal.paymentRoute === "BANK_FINANCE"
-                ? "Partner bank pays on transfer"
-                : "Funds held off-platform"}
+                ? "partner bank pays on transfer"
+                : "funds held off-platform"}
             </h3>
             <p className="small" style={{ marginTop: 8 }}>
               {deal.paymentRoute === "BANK_FINANCE"
-                ? "Bank settles existing finance · balance paid to seller on transfer"
-                : "SheDrive never holds client money · Funds sit in an independent law firm's trust account · Released when the mandate conditions are met"}
+                ? "bank settles existing finance · balance paid to seller on transfer"
+                : "SheDrive never holds client money · funds sit in an independent law firm's trust account · released when the mandate conditions are met"}
             </p>
             {escrowMatter && (
               <>
@@ -185,9 +189,9 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
                 <p className="small" style={{ margin: 0 }}>
                   <strong>{escrowMatter.attorneyFirm}</strong>
                   <br />
-                  LPC {escrowMatter.lpcNumber} · {escrowMatter.matterId}
+                  lpc {escrowMatter.lpcNumber} · {escrowMatter.matterId}
                   <br />
-                  Status: {escrowMatter.status.replaceAll("_", " ")}
+                  status: {escrowMatter.status.replaceAll("_", " ").toLowerCase()}
                 </p>
               </>
             )}
@@ -195,16 +199,16 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
 
           {escrowMatter && (
             <div className="card" style={{ padding: 22 }}>
-              <div className="eyebrow">Release conditions</div>
+              <div className="eyebrow">release conditions</div>
               <ul className="kicker-list small">
                 {escrowMatter.conditions.map((c) => {
                   const done =
-                    (c.includes("Cleared funds") && Boolean(deal.fundsSecuredAt)) ||
-                    (c.includes("Sale agreement") && Boolean(deal.agreementDocumentId)) ||
-                    (c.includes("Roadworthy") && Boolean(vehicle.inspection?.roadworthy)) ||
+                    (c.includes("funds") && Boolean(deal.fundsSecuredAt)) ||
+                    (c.includes("agreement") && Boolean(deal.agreementDocumentId)) ||
+                    (c.includes("roadworthy") && Boolean(vehicle.inspection?.roadworthy)) ||
                     (c.includes("ownership") && Boolean(deal.transferRef)) ||
-                    (c.includes("Handover") && Boolean(deal.handoverAt)) ||
-                    (c.includes("dispute window") && Boolean(deal.handoverAt));
+                    (c.includes("handover") && Boolean(deal.handoverAt)) ||
+                    (c.includes("dispute") && Boolean(deal.handoverAt));
                   return (
                     <li key={c}>
                       <span className={done ? "tick" : "cross"}>{done ? "✓" : "✕"}</span>
@@ -217,17 +221,17 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
           )}
 
           <div className="card" style={{ padding: 22 }}>
-            <div className="eyebrow">Parties</div>
+            <div className="eyebrow">who&apos;s involved</div>
             <p className="small" style={{ marginBottom: 6 }}>
-              <strong>Seller:</strong> {seller.displayName} · Tier {seller.trustTier}
+              <strong>seller:</strong> {seller.displayName} · tier {seller.trustTier}
             </p>
             <p className="small" style={{ marginBottom: 0 }}>
-              <strong>Buyer:</strong> {buyer.displayName} · Tier {buyer.trustTier}
+              <strong>buyer:</strong> {buyer.displayName} · tier {buyer.trustTier}
             </p>
           </div>
 
           <div className="card" style={{ padding: 22 }}>
-            <div className="eyebrow">Next action</div>
+            <div className="eyebrow">next up</div>
             {gate && !gate.allowed && (
               <ul className="kicker-list small" style={{ marginBottom: 14 }}>
                 {gate.missing.map((m) => (
@@ -239,16 +243,21 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
             )}
             {gate?.allowed && (
               <p className="small" style={{ color: "var(--ok)" }}>
-                ✓ All requirements for the next step are met.
+                ✓ you&apos;re all set for the next step
               </p>
             )}
             {!permitted && (
               <p className="small" style={{ color: "var(--warn)" }}>
-                This step belongs to another party ({TRANSITION_ROLES[next ?? "COMPLETED"]?.join(", ") ?? "system"}).
-                You are signed in as {actor.user.role}.
+                this step belongs to{" "}
+                {(TRANSITION_ROLES[next ?? "COMPLETED"] ?? ["system"]).join(" + ").toLowerCase()} ·
+                you&apos;re in as {actor.user.role.toLowerCase()}
               </p>
             )}
-            <DealActions dealId={deal.id} nextState={permitted ? next : null} blocked={!permitted || Boolean(gate && !gate.allowed)} />
+            <DealActions
+              dealId={deal.id}
+              nextState={permitted ? next : null}
+              blocked={!permitted || Boolean(gate && !gate.allowed)}
+            />
           </div>
         </aside>
       </div>

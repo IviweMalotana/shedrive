@@ -12,17 +12,17 @@ const schema = z.object({
 
 export async function POST(request: Request) {
   const auth = await getAuth();
-  if (!auth) return NextResponse.json({ error: "Sign in first" }, { status: 401 });
+  if (!auth) return NextResponse.json({ error: "sign in first" }, { status: 401 });
   if (!assertCsrf(request)) {
-    return NextResponse.json({ error: "CSRF check failed" }, { status: 403 });
+    return NextResponse.json({ error: "security check failed · refresh + try again" }, { status: 403 });
   }
 
   const parsed = schema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "Invalid code" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: "that code didn't work" }, { status: 400 });
 
   const result = await verifyOtp({ ...parsed.data, purpose: "STEP_UP" });
   if (!result.ok || result.userId !== auth.user.id) {
-    return NextResponse.json({ error: "Invalid or expired code" }, { status: 401 });
+    return NextResponse.json({ error: "that code is invalid or expired" }, { status: 401 });
   }
 
   await markStepUp(auth.session.id, STEP_UP_TTL_MS, "OTP");

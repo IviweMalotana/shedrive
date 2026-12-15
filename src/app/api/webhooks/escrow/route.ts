@@ -15,25 +15,25 @@ const STATUS_BY_EVENT: Record<string, EscrowStatus> = {
 export async function POST(request: Request) {
   const secret = process.env.ESCROW_WEBHOOK_SECRET;
   if (!secret) {
-    return NextResponse.json({ error: "Webhook not configured" }, { status: 503 });
+    return NextResponse.json({ error: "webhook not set up" }, { status: 503 });
   }
 
   const raw = await request.text();
   const signature = request.headers.get("x-escrow-signature") ?? "";
   if (!verifyEscrowWebhook(raw, signature, secret)) {
-    return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
+    return NextResponse.json({ error: "invalid signature" }, { status: 401 });
   }
 
   let payload: { type?: string; matterId?: string; dealId?: string; note?: string };
   try {
     payload = JSON.parse(raw) as typeof payload;
   } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+    return NextResponse.json({ error: "invalid json" }, { status: 400 });
   }
 
   const status = payload.type ? STATUS_BY_EVENT[payload.type] : undefined;
   if (!payload.matterId || !status) {
-    return NextResponse.json({ error: "Unknown event" }, { status: 400 });
+    return NextResponse.json({ error: "unknown event" }, { status: 400 });
   }
 
   const repo = await getRepo();
@@ -67,6 +67,6 @@ export async function POST(request: Request) {
     return deal.id;
   });
 
-  if (!updated) return NextResponse.json({ error: "Unknown matter" }, { status: 404 });
+  if (!updated) return NextResponse.json({ error: "unknown matter" }, { status: 404 });
   return NextResponse.json({ ok: true, dealId: updated, status });
 }

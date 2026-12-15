@@ -23,12 +23,12 @@ export async function POST(
   }
 
   const auth = await getAuth();
-  if (!auth) return NextResponse.json({ error: "Sign in first" }, { status: 401 });
+  if (!auth) return NextResponse.json({ error: "sign in first" }, { status: 401 });
   if (auth.user.role !== "ADMIN") {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return NextResponse.json({ error: "not allowed" }, { status: 403 });
   }
   if (!assertCsrf(request)) {
-    return NextResponse.json({ error: "CSRF check failed" }, { status: 403 });
+    return NextResponse.json({ error: "security check failed · refresh + try again" }, { status: 403 });
   }
   const required = await requiredStepUpFor(auth.user);
   if (!stepUpSatisfies(auth.session, required)) {
@@ -38,8 +38,8 @@ export async function POST(
         required,
         error:
           required === "PASSKEY"
-            ? "Confirm with your passkey to review this case"
-            : "Confirm your identity to review this case",
+            ? "confirm with your passkey before reviewing this"
+            : "confirm it's you before reviewing this",
       },
       { status: 403 },
     );

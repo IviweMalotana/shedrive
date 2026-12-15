@@ -9,11 +9,11 @@ const schema = z.object({
 
 export async function POST(request: Request) {
   if (!assertOrigin(request)) {
-    return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
+    return NextResponse.json({ error: "invalid origin" }, { status: 403 });
   }
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: "Enter a valid phone number" }, { status: 400 });
+    return NextResponse.json({ error: "that number doesn't look right" }, { status: 400 });
   }
 
   try {
@@ -26,14 +26,14 @@ export async function POST(request: Request) {
   } catch (error) {
     if (error instanceof RateLimitError) {
       return NextResponse.json(
-        { error: "Too many requests. Try again later." },
+        { error: "too many codes · try again in a bit" },
         { status: 429, headers: { "retry-after": String(Math.ceil(error.retryAfterMs / 1000)) } },
       );
     }
     if (error instanceof Error && error.message.includes("must be set")) {
       console.error("auth configuration error", error.message);
-      return NextResponse.json({ error: "Sign-in is unavailable" }, { status: 500 });
+      return NextResponse.json({ error: "sign-in is down right now · try again soon" }, { status: 500 });
     }
-    return NextResponse.json({ error: "Enter a valid phone number" }, { status: 400 });
+    return NextResponse.json({ error: "that number doesn't look right" }, { status: 400 });
   }
 }

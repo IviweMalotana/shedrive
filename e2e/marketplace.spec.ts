@@ -9,7 +9,7 @@ test("homepage has the marketplace structure and featured cars", async ({ page }
   expect(imgTop).toBeLessThan(headingTop);
 
   await expect(page.getByRole("heading", { name: "Find your next car" })).toBeVisible();
-  await expect(page.locator(".hero-tag")).toHaveText("Women-only car marketplace");
+  await expect(page.locator(".hero-tag")).toHaveText("women-only car marketplace");
   await expect(page.getByRole("button", { name: "lemme search" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Featured cars" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "How SheDrive works" })).toBeVisible();
@@ -38,7 +38,7 @@ test("browse quick filters narrow by province", async ({ page }) => {
   await page.goto("/browse");
   await expect(page.getByText("4 cars available")).toBeVisible();
 
-  await page.getByRole("link", { name: "Cape Town" }).click();
+  await page.getByRole("link", { name: "cape town" }).click();
   await expect(page).toHaveURL(/province=Western(%20|\+)Cape/);
   await expect(page.getByText("Mercedes-Benz C-Class").first()).toBeVisible();
   await expect(page.getByText("BMW 1 Series").first()).toBeVisible();
@@ -62,10 +62,8 @@ test("a listing shows price, verified checks and inspection", async ({ page }) =
   await expect(page).toHaveURL(/\/listings\/lst_polo/);
   await expect(page.getByRole("heading", { name: "2019 BMW 1 Series" })).toBeVisible();
   await expect(page.getByText(/R\s*189\s*900/)).toBeVisible();
-  await expect(page.getByRole("heading", { name: "About this car" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "What we verified" })).toBeVisible();
-  await expect(page.getByText("Independent inspection passed")).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "Start an escrow-protected offer" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "about this car" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "what we checked" })).toBeVisible();
+  await expect(page.getByText("inspection passed").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "make an offer" })).toBeVisible();
 });

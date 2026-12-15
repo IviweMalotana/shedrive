@@ -26,13 +26,13 @@ export async function POST(
   const { id } = await params;
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid transition" }, { status: 400 });
+    return NextResponse.json({ error: "that move didn't work" }, { status: 400 });
   }
 
   const auth = await getAuth();
-  if (!auth) return NextResponse.json({ error: "Sign in first" }, { status: 401 });
+  if (!auth) return NextResponse.json({ error: "sign in first" }, { status: 401 });
   if (!assertCsrf(request)) {
-    return NextResponse.json({ error: "CSRF check failed" }, { status: 403 });
+    return NextResponse.json({ error: "security check failed · refresh + try again" }, { status: 403 });
   }
 
   const needsStepUp = parsed.data.to === "FUNDS_RELEASED" || parsed.data.to === "REFUNDED";
@@ -44,8 +44,8 @@ export async function POST(
         required,
         error:
           required === "PASSKEY"
-            ? "Confirm with your passkey to move money"
-            : "Confirm your identity to move money",
+            ? "confirm with your passkey before moving money"
+            : "confirm it's you before moving money",
       },
       { status: 403 },
     );

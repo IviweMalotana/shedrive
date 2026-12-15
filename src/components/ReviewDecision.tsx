@@ -12,7 +12,7 @@ export function ReviewDecision({ riskId }: { riskId: string }) {
 
   async function decide(decision: "ALLOW" | "BLOCK") {
     if (note.trim().length < 5) {
-      setError("A written reason is required.");
+      setError("add a reason first");
       return;
     }
     setLoading(decision);
@@ -33,7 +33,7 @@ export function ReviewDecision({ riskId }: { riskId: string }) {
       return;
     }
     if (!res.ok) {
-      setError(data.error ?? "Could not save the decision");
+      setError(data.error ?? "couldn't save that");
       return;
     }
     router.refresh();
@@ -43,7 +43,7 @@ export function ReviewDecision({ riskId }: { riskId: string }) {
     <div className="stack" style={{ gap: 8 }}>
       <input
         className="input"
-        placeholder="Reason (required, recorded in the audit log)"
+        placeholder="reason (required · goes in the audit log)"
         value={note}
         onChange={(e) => setNote(e.target.value)}
       />
@@ -53,7 +53,7 @@ export function ReviewDecision({ riskId }: { riskId: string }) {
           disabled={loading !== null}
           onClick={() => decide("ALLOW")}
         >
-          {loading === "ALLOW" ? "Saving…" : "Allow"}
+          {loading === "ALLOW" ? "saving…" : "allow"}
         </button>
         <button
           className="btn btn-sm"
@@ -61,7 +61,7 @@ export function ReviewDecision({ riskId }: { riskId: string }) {
           disabled={loading !== null}
           onClick={() => decide("BLOCK")}
         >
-          {loading === "BLOCK" ? "Saving…" : "Block"}
+          {loading === "BLOCK" ? "saving…" : "block"}
         </button>
       </div>
       {error && <span className="small" style={{ color: "var(--danger)" }}>{error}</span>}

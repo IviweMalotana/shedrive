@@ -58,12 +58,12 @@ export default function SellPage() {
         return;
       }
       if (!res.ok) {
-        setError(data.error ?? "Could not create the listing");
+        setError(data.error ?? "couldn't create that listing");
         return;
       }
       setResult(data);
     } catch {
-      setError("Network error");
+      setError("network hiccup · try again");
     } finally {
       setLoading(false);
     }
@@ -73,24 +73,24 @@ export default function SellPage() {
     const blocked = result.risk.decision === "BLOCK";
     return (
       <div className="narrow section">
-        <p className="eyebrow">Listing submitted</p>
+        <p className="eyebrow">listing submitted</p>
         <h1 style={{ fontSize: "2.2rem" }}>
           {blocked ? "we can't list this car yet" : "your car is in the queue"}
         </h1>
         <p className="muted">
-          Status: <strong>{result.listing.status}</strong>. Reference{" "}
-          <span className="code">{result.listing.id}</span>.
+          status: <strong>{result.listing.status}</strong> · ref{" "}
+          <span className="code">{result.listing.id}</span>
         </p>
 
         <div className="panel" style={{ marginTop: 20 }}>
           <div className="between">
-            <strong>Risk assessment</strong>
+            <strong>risk check</strong>
             <span
               className={
                 blocked ? "pill pill-danger" : result.risk.decision === "REVIEW" ? "pill pill-warn" : "pill pill-ok"
               }
             >
-              {result.risk.decision} · {result.risk.score}
+              {result.risk.decision.toLowerCase()} · {result.risk.score}
             </span>
           </div>
           <ul className="kicker-list" style={{ marginTop: 14 }}>
@@ -101,7 +101,7 @@ export default function SellPage() {
             ))}
             {result.risk.reasons.length === 0 && (
               <li>
-                <span className="tick">✓</span> No fraud signals fired
+                <span className="tick">✓</span> no fraud flags tripped
               </li>
             )}
           </ul>
@@ -109,7 +109,7 @@ export default function SellPage() {
 
         {result.gate.missing.length > 0 && (
           <div className="panel" style={{ marginTop: 16 }}>
-            <strong>Before this can go live</strong>
+            <strong>before this goes live</strong>
             <ul className="kicker-list" style={{ marginTop: 12 }}>
               {result.gate.missing.map((m) => (
                 <li key={m}>
@@ -122,10 +122,10 @@ export default function SellPage() {
 
         <div className="row" style={{ marginTop: 24 }}>
           <a className="btn btn-primary" href={`/listings/${result.listing.id}`}>
-            View listing
+            view listing
           </a>
           <button className="btn" onClick={() => setResult(null)}>
-            List another car
+            list another car
           </button>
         </div>
       </div>
@@ -144,46 +144,46 @@ export default function SellPage() {
       <form onSubmit={submit} className="card" style={{ padding: 26, marginTop: 24 }}>
         <div className="grid grid-2">
           <div className="field">
-            <label className="label" htmlFor="make">Make</label>
+            <label className="label" htmlFor="make">make</label>
             <input id="make" className="input" value={form.make} onChange={(e) => update("make", e.target.value)} />
           </div>
           <div className="field">
-            <label className="label" htmlFor="model">Model</label>
+            <label className="label" htmlFor="model">model</label>
             <input id="model" className="input" value={form.model} onChange={(e) => update("model", e.target.value)} />
           </div>
           <div className="field">
-            <label className="label" htmlFor="variant">Variant</label>
+            <label className="label" htmlFor="variant">variant</label>
             <input id="variant" className="input" value={form.variant} onChange={(e) => update("variant", e.target.value)} />
           </div>
           <div className="field">
-            <label className="label" htmlFor="year">Year</label>
+            <label className="label" htmlFor="year">year</label>
             <input id="year" type="number" className="input" value={form.year} onChange={(e) => update("year", e.target.value)} />
           </div>
           <div className="field">
-            <label className="label" htmlFor="mileage">Mileage (km)</label>
+            <label className="label" htmlFor="mileage">mileage (km)</label>
             <input id="mileage" type="number" className="input" value={form.mileageKm} onChange={(e) => update("mileageKm", e.target.value)} />
           </div>
           <div className="field">
-            <label className="label" htmlFor="vin">VIN</label>
+            <label className="label" htmlFor="vin">vin</label>
             <input id="vin" className="input" value={form.vin} onChange={(e) => update("vin", e.target.value)} />
           </div>
           <div className="field">
-            <label className="label" htmlFor="reg">Registration number</label>
+            <label className="label" htmlFor="reg">registration number</label>
             <input id="reg" className="input" value={form.registrationNumber} onChange={(e) => update("registrationNumber", e.target.value)} />
           </div>
           <div className="field">
-            <label className="label" htmlFor="province">Province</label>
+            <label className="label" htmlFor="province">province</label>
             <input id="province" className="input" value={form.province} onChange={(e) => update("province", e.target.value)} />
           </div>
         </div>
 
         <div className="field">
-          <label className="label" htmlFor="price">Asking price (R)</label>
+          <label className="label" htmlFor="price">asking price (r)</label>
           <input id="price" type="number" className="input" value={form.priceRands} onChange={(e) => update("priceRands", e.target.value)} />
         </div>
 
         <div className="field">
-          <label className="label" htmlFor="desc">Description</label>
+          <label className="label" htmlFor="desc">description</label>
           <textarea id="desc" className="textarea" value={form.description} onChange={(e) => update("description", e.target.value)} />
         </div>
 
@@ -195,7 +195,7 @@ export default function SellPage() {
         {error && <p style={{ color: "var(--danger)" }}>{error}</p>}
 
         <button className="btn btn-primary" disabled={loading} type="submit">
-          {loading ? "Checking the car…" : "Run checks and submit"}
+          {loading ? "checking the car…" : "lemme check it"}
         </button>
       </form>
     </div>

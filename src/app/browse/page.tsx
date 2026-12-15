@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ListingCard } from "@/components/ListingCard";
 import { listLiveListings } from "@/server/services/catalog";
 
-export const metadata = { title: "Used cars for sale" };
+export const metadata = { title: "used cars for sale" };
 
 interface BrowseSearch {
   make?: string;
@@ -34,10 +34,10 @@ export default async function BrowsePage({
   const filtered = Boolean(make || maxCents !== null || province);
 
   const quick = [
-    { label: "All cars", href: "/browse", active: !filtered },
-    { label: "Under R200 000", href: "/browse?max=200000", active: sp.max === "200000" && !province && !make },
-    { label: "Cape Town", href: "/browse?province=Western%20Cape", active: province === "Western Cape" && !make && !sp.max },
-    { label: "Gauteng", href: "/browse?province=Gauteng", active: province === "Gauteng" && !make && !sp.max },
+    { label: "all cars", href: "/browse", active: !filtered },
+    { label: "under R200 000", href: "/browse?max=200000", active: sp.max === "200000" && !province && !make },
+    { label: "cape town", href: "/browse?province=Western%20Cape", active: province === "Western Cape" && !make && !sp.max },
+    { label: "gauteng", href: "/browse?province=Gauteng", active: province === "Gauteng" && !make && !sp.max },
   ];
 
   return (
@@ -55,13 +55,13 @@ export default async function BrowsePage({
 
       <form className="search-bar" action="/browse" method="get" style={{ marginTop: 24 }}>
         <label className="search-field">
-          <span className="label">Make or model</span>
+          <span className="label">make or model</span>
           <input className="input" name="make" defaultValue={make} placeholder="e.g. BMW, Ranger" />
         </label>
         <label className="search-field">
-          <span className="label">Maximum price</span>
+          <span className="label">max price</span>
           <select className="select" name="max" defaultValue={sp.max ?? ""}>
-            <option value="">Any price</option>
+            <option value="">any price</option>
             <option value="200000">R200 000</option>
             <option value="300000">R300 000</option>
             <option value="500000">R500 000</option>
@@ -69,9 +69,9 @@ export default async function BrowsePage({
           </select>
         </label>
         <label className="search-field">
-          <span className="label">Province</span>
+          <span className="label">province</span>
           <select className="select" name="province" defaultValue={province}>
-            <option value="">All provinces</option>
+            <option value="">all provinces</option>
             <option value="Western Cape">Western Cape</option>
             <option value="Gauteng">Gauteng</option>
             <option value="North West">North West</option>
@@ -90,7 +90,7 @@ export default async function BrowsePage({
         ))}
         {filtered && (
           <Link href="/browse" className="small muted" style={{ textDecoration: "underline" }}>
-            Clear filters
+            clear filters
           </Link>
         )}
       </div>
@@ -108,7 +108,7 @@ export default async function BrowsePage({
             tragic! let&apos;s fix that
           </p>
           <Link href="/browse" className="btn btn-sm">
-            View all cars
+            view all cars
           </Link>
         </div>
       )}

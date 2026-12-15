@@ -1,51 +1,51 @@
 import Link from "next/link";
 
-export const metadata = { title: "How vetting works" };
+export const metadata = { title: "how vetting works" };
 
 const LAYERS = [
   {
-    t: "1. Membership",
-    d: "South African ID, liveness/selfie match, and a women-only membership check. We store a verification result and a hash — not your raw ID number.",
+    t: "membership",
+    d: "sa id · selfie + liveness check · women-only verification · we keep a result and a hash, never your raw id number",
   },
   {
-    t: "2. Seller",
-    d: "Proof of address, a bank account in the same legal name, and a check that the RC1 registration certificate is in the seller's name (or a dealer-of-record is attached).",
+    t: "seller",
+    d: "proof of address · bank account in the same name · rc1 in the seller's name, or a dealer of record on the deal",
   },
   {
-    t: "3. Vehicle",
-    d: "VIN decode, stolen and write-off checks, active-finance encumbrance, mileage history, duplicate-VIN detection across listings, and image-reuse detection.",
+    t: "the car",
+    d: "vin decode · stolen + write-off checks · finance encumbrance · mileage history · duplicate vin and photo-reuse detection",
   },
   {
-    t: "4. Inspection",
-    d: "A physical inspection by an independent partner (AA, Dekra, SGS) plus a roadworthy certificate. No inspection, no live listing.",
+    t: "inspection",
+    d: "independent physical inspection by aa, dekra or sgs · roadworthy certificate · no inspection, no live listing",
   },
   {
-    t: "5. Money",
-    d: "Cash is not accepted. On a cash deal the buyer pays into an independent attorney's trust account. On a financed deal the bank pays on transfer. SheDrive never holds client funds.",
+    t: "the money",
+    d: "no cash · cash deals pay into an independent attorney's trust account · financed deals are paid by the bank on transfer · SheDrive never holds the funds",
   },
   {
-    t: "6. Transfer & handover",
-    d: "Ownership change is lodged before release. Handover happens at a partner dealership, police station or approved safe zone, with both parties' identity checked.",
+    t: "transfer + handover",
+    d: "ownership lodged before release · handover at a partner dealership, police station or safe zone · id checked on both sides",
   },
   {
-    t: "7. After-sale",
-    d: "A seven-day dispute window. The attorney freezes release if a dispute is opened. Every decision is written to a hash-chained audit log.",
+    t: "after-sale",
+    d: "7-day dispute window · the attorney freezes release if something's wrong · every decision goes in a tamper-evident audit log",
   },
 ];
 
 const RULES = [
-  ["ID-001", "Liveness check failed", "Hard block"],
-  ["ID-003", "Bank account name mismatch", "High"],
-  ["ID-004", "Duplicate identity across accounts", "Hard block"],
-  ["VEH-001", "VIN mismatch", "Hard block"],
-  ["VEH-002", "Vehicle reported stolen", "Hard block"],
-  ["VEH-003", "Write-off / salvage record", "Hard block"],
-  ["VEH-004", "Active finance without verified settlement", "High"],
-  ["VEH-007", "VIN listed more than once", "High"],
-  ["PAY-001", "Third-party payer", "Hard block"],
-  ["PAY-003", "Bank details changed <24h before payout", "Hard block"],
-  ["TXN-001", "Release before ownership transfer", "Hard block"],
-  ["SAN-001", "Targeted sanctions match", "Hard block"],
+  ["ID-001", "liveness check failed", "hard block"],
+  ["ID-003", "bank account name mismatch", "high"],
+  ["ID-004", "duplicate identity across accounts", "hard block"],
+  ["VEH-001", "vin mismatch", "hard block"],
+  ["VEH-002", "car reported stolen", "hard block"],
+  ["VEH-003", "write-off or salvage record", "hard block"],
+  ["VEH-004", "active finance without a verified settlement", "high"],
+  ["VEH-007", "vin listed more than once", "high"],
+  ["PAY-001", "third-party payer", "hard block"],
+  ["PAY-003", "bank details changed <24h before payout", "hard block"],
+  ["TXN-001", "release before ownership transfer", "hard block"],
+  ["SAN-001", "targeted sanctions match", "hard block"],
 ];
 
 export default function TrustPage() {
@@ -53,12 +53,12 @@ export default function TrustPage() {
     <>
       <section className="section-tight">
         <div className="narrow" style={{ paddingTop: 40 }}>
-          <p className="eyebrow">Trust &amp; safety</p>
+          <p className="eyebrow">trust &amp; safety</p>
           <h1 className="display" style={{ fontSize: "2.8rem" }}>
-            How every car gets verified
+            how every car gets verified
           </h1>
           <p className="muted" style={{ fontSize: "1.05rem" }}>
-            Independent checks · Evidence on file · Recorded for every listing
+            independent checks · evidence on file · recorded for every listing
           </p>
         </div>
       </section>
@@ -80,20 +80,19 @@ export default function TrustPage() {
 
       <section className="section" style={{ background: "var(--paper-2)" }}>
         <div className="container">
-          <p className="eyebrow">The rulebook</p>
-          <h2 style={{ fontSize: "2rem", marginBottom: 8 }}>Named rules, not vibes</h2>
+          <p className="eyebrow">the rulebook</p>
+          <h2 style={{ fontSize: "2rem", marginBottom: 8 }}>what we check</h2>
           <p className="muted" style={{ maxWidth: 640 }}>
-            Every automated decision is a rule with an ID, a weight, a severity and evidence. A
-            human sees the same list the system saw. That is what makes an outcome defensible if a
-            seller or buyer disputes it.
+            every automated decision is a named rule with evidence · a human sees the same list the
+            system saw · so every outcome can be explained
           </p>
           <div className="card" style={{ marginTop: 22, padding: 0, overflow: "hidden" }}>
             <table className="table">
               <thead>
                 <tr>
-                  <th>Rule</th>
-                  <th>What it catches</th>
-                  <th>Outcome</th>
+                  <th>rule</th>
+                  <th>what it catches</th>
+                  <th>outcome</th>
                 </tr>
               </thead>
               <tbody>
@@ -104,7 +103,7 @@ export default function TrustPage() {
                     </td>
                     <td>{what}</td>
                     <td>
-                      <span className={outcome === "Hard block" ? "pill pill-danger" : "pill pill-warn"}>
+                      <span className={outcome === "hard block" ? "pill pill-danger" : "pill pill-warn"}>
                         {outcome}
                       </span>
                     </td>
@@ -119,37 +118,36 @@ export default function TrustPage() {
       <section className="section">
         <div className="container hero-grid">
           <div>
-            <p className="eyebrow">What we do not promise</p>
-            <h2 style={{ fontSize: "2rem" }}>Honest limits</h2>
+            <p className="eyebrow">the fine print</p>
+            <h2 style={{ fontSize: "2rem" }}>what we don&apos;t promise</h2>
             <ul className="kicker-list" style={{ marginTop: 16 }}>
               <li>
-                <span className="cross">✕</span> We do not warrant mechanical condition beyond the
-                inspection report.
+                <span className="cross">✕</span> we don&apos;t warrant mechanical condition beyond
+                the inspection report
               </li>
               <li>
-                <span className="cross">✕</span> We do not lend money or advise on which finance
-                product to take.
+                <span className="cross">✕</span> we don&apos;t lend money or tell you which finance
+                product to take
               </li>
               <li>
-                <span className="cross">✕</span> We do not hold your money. The attorney&apos;s
-                trust account does.
+                <span className="cross">✕</span> we don&apos;t hold your money · the attorney&apos;s
+                trust account does
               </li>
               <li>
-                <span className="cross">✕</span> We cannot stop a determined liar, which is why
-                release is conditional and disputes freeze the funds.
+                <span className="cross">✕</span> we can&apos;t stop a determined liar · that&apos;s
+                why release is conditional and disputes freeze the funds
               </li>
             </ul>
           </div>
           <div className="panel">
-            <p className="eyebrow">If something goes wrong</p>
+            <p className="eyebrow">if something goes wrong</p>
             <p className="small">
-              Open a dispute in the deal room. The escrow attorney freezes release. Trust &amp;
-              Safety reviews the evidence, and unresolved matters escalate to the firm&apos;s
-              dispute process and, where appropriate, the Consumer Goods and Services Ombud or the
-              Equality Court.
+              open a dispute in the deal room · the attorney freezes release · trust &amp; safety
+              reviews the evidence · unresolved stuff goes to the firm&apos;s dispute process and,
+              where needed, the cgso or equality court
             </p>
             <Link href="/legal/complaints" className="btn btn-sm">
-              Complaints process
+              how complaints work
             </Link>
           </div>
         </div>

@@ -19,17 +19,17 @@ export function Nav({ user }: { user: User | null }) {
           SheDrive
         </Link>
         <nav className="nav-links">
-          <Link href="/browse">Browse</Link>
-          <Link href="/sell">Sell your car</Link>
-          <Link href="/trust">How vetting works</Link>
-          <Link href="/deals/deal_polo">My deal</Link>
-          {user?.role === "ADMIN" && <Link href="/admin/review">Trust &amp; Safety</Link>}
+          <Link href="/browse">shop cars</Link>
+          <Link href="/sell">sell your car</Link>
+          <Link href="/trust">how vetting works</Link>
+          <Link href="/deals/deal_polo">my deal</Link>
+          {user?.role === "ADMIN" && <Link href="/admin/review">trust &amp; safety</Link>}
         </nav>
         <div className="nav-user">
           {user ? (
             <>
               <Link href="/account/security" className="small muted">
-                Security
+                security
               </Link>
               <span className="pill pill-plum">Tier {user.trustTier}</span>
               <span className="muted small">{user.displayName.split(" ")[0]}</span>
@@ -40,7 +40,7 @@ export function Nav({ user }: { user: User | null }) {
             </>
           ) : (
             <Link href="/login" className="btn btn-sm btn-primary">
-              Sign in
+              sign in
             </Link>
           )}
         </div>

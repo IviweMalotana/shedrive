@@ -38,16 +38,16 @@ export function DocumentUpload({
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "Upload failed");
+        setError(data.error ?? "upload didn't work");
         return;
       }
       if (data.rejected) {
         setError(
-          `The scanner rejected this file (${data.document?.scanStatus ?? "unknown"}). Nothing was stored.`,
+          `that file got rejected (${(data.document?.scanStatus ?? "unknown").toLowerCase()}) · nothing stored`,
         );
         return;
       }
-      setStatus("Uploaded, encrypted and queued for review.");
+      setStatus("uploaded · encrypted · in the review queue");
       setFile(null);
       router.refresh();
     } finally {
@@ -64,7 +64,7 @@ export function DocumentUpload({
         onChange={(e) => setFile(e.target.files?.[0] ?? null)}
       />
       <button className="btn btn-sm" onClick={upload} disabled={!file || busy}>
-        {busy ? "Scanning and encrypting…" : "Upload document"}
+        {busy ? "scanning + locking it up…" : "upload document"}
       </button>
       {status && <span className="small" style={{ color: "var(--ok)" }}>{status}</span>}
       {error && <span className="small" style={{ color: "var(--danger)" }}>{error}</span>}

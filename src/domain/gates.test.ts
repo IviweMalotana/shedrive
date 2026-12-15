@@ -45,8 +45,8 @@ test("listing is blocked without membership and bank verification", () => {
     user: { ...clean.user, genderVerified: false, bankVerified: false },
   });
   assert.equal(res.allowed, false);
-  assert.ok(res.missing.includes("Women-only membership verification"));
-  assert.ok(res.missing.includes("Verified bank account in the seller's name"));
+  assert.ok(res.missing.includes("women-only membership verified"));
+  assert.ok(res.missing.includes("bank account in your name"));
 });
 
 test("a write-off can never be published", () => {
@@ -55,7 +55,7 @@ test("a write-off can never be published", () => {
     vehicle: { ...clean.vehicle, writeOff: true },
   });
   assert.equal(res.allowed, false);
-  assert.ok(res.missing.includes("Vehicle not a write-off"));
+  assert.ok(res.missing.includes("not a write-off"));
 });
 
 test("financed vehicle needs a verified settlement letter", () => {
@@ -78,7 +78,7 @@ test("a risk block overrides otherwise complete documents", () => {
     risk: { decision: "BLOCK", band: "CRITICAL" },
   });
   assert.equal(res.allowed, false);
-  assert.ok(res.missing.includes("Risk assessment not blocked"));
+  assert.ok(res.missing.includes("no risk block"));
 });
 
 test("release needs everything: funds, transfer, handover, window, no dispute", () => {
@@ -94,9 +94,9 @@ test("release needs everything: funds, transfer, handover, window, no dispute", 
     },
   });
   assert.equal(res.allowed, false);
-  assert.ok(res.missing.includes("Funds confirmed in trust"));
-  assert.ok(res.missing.includes("Change of ownership lodged"));
-  assert.ok(res.missing.includes("Handover confirmed by both parties"));
-  assert.ok(res.missing.includes("Dispute window elapsed"));
-  assert.ok(res.missing.includes("No open dispute"));
+  assert.ok(res.missing.includes("funds in trust"));
+  assert.ok(res.missing.includes("ownership transfer lodged"));
+  assert.ok(res.missing.includes("handover confirmed"));
+  assert.ok(res.missing.includes("7-day dispute window passed"));
+  assert.ok(res.missing.includes("no open dispute"));
 });

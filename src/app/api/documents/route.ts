@@ -11,17 +11,17 @@ const retentionSchema = z.enum(["FICA", "KYC", "DEAL", "DISPUTE"]).optional();
 
 export async function POST(request: Request) {
   const auth = await getAuth();
-  if (!auth) return NextResponse.json({ error: "Sign in first" }, { status: 401 });
+  if (!auth) return NextResponse.json({ error: "sign in first" }, { status: 401 });
   if (!assertCsrf(request)) {
-    return NextResponse.json({ error: "CSRF check failed" }, { status: 403 });
+    return NextResponse.json({ error: "security check failed · refresh + try again" }, { status: 403 });
   }
 
   const form = await request.formData().catch(() => null);
-  if (!form) return NextResponse.json({ error: "Expected multipart form data" }, { status: 400 });
+  if (!form) return NextResponse.json({ error: "expected form data" }, { status: 400 });
 
   const file = form.get("file");
   if (!(file instanceof File)) {
-    return NextResponse.json({ error: "Attach a file" }, { status: 400 });
+    return NextResponse.json({ error: "attach a file" }, { status: 400 });
   }
 
   const ownerType = ownerSchema.safeParse(form.get("ownerType"));
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   const retentionClass = retentionSchema.safeParse(form.get("retentionClass") ?? undefined);
 
   if (!ownerType.success || !ownerId.success || !type.success) {
-    return NextResponse.json({ error: "Invalid document metadata" }, { status: 400 });
+    return NextResponse.json({ error: "invalid document metadata" }, { status: 400 });
   }
 
   try {
@@ -55,6 +55,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: error.message }, { status: error.status });
     }
     console.error("document upload failed", error);
-    return NextResponse.json({ error: "Upload failed" }, { status: 500 });
+    return NextResponse.json({ error: "upload didn't work" }, { status: 500 });
   }
 }

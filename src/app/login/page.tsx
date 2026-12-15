@@ -27,7 +27,7 @@ export default function LoginPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "Could not send a code");
+        setError(data.error ?? "couldn't send a code");
         return;
       }
       setChallengeId(data.challengeId);
@@ -49,7 +49,7 @@ export default function LoginPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "Invalid code");
+        setError(data.error ?? "that code didn't work");
         return;
       }
       window.location.href = nextPath();
@@ -69,7 +69,7 @@ export default function LoginPage() {
       });
       const options = await optionsRes.json();
       if (!optionsRes.ok) {
-        setError(options.error ?? "No passkey found for that number");
+        setError(options.error ?? "no passkey for that number");
         return;
       }
       const assertion = await startAuthentication({ optionsJSON: options.options });
@@ -80,12 +80,12 @@ export default function LoginPage() {
       });
       const data = await verifyRes.json();
       if (!verifyRes.ok) {
-        setError(data.error ?? "Passkey sign-in failed");
+        setError(data.error ?? "passkey sign-in didn't work");
         return;
       }
       window.location.href = nextPath();
     } catch {
-      setError("Passkey sign-in was cancelled or is not available on this device");
+      setError("passkey sign-in was cancelled or isn't available on this device");
     } finally {
       setBusy(null);
     }
@@ -93,8 +93,8 @@ export default function LoginPage() {
 
   return (
     <div className="narrow section">
-      <p className="eyebrow">Members only</p>
-      <h1 style={{ fontSize: "2.4rem" }}>Sign in</h1>
+      <p className="eyebrow">members only</p>
+      <h1 style={{ fontSize: "2.4rem" }}>sign in</h1>
       <p className="muted">
         one-time code to your phone · or a passkey · no passwords
       </p>
@@ -102,7 +102,7 @@ export default function LoginPage() {
       <div className="card" style={{ padding: 26, marginTop: 24 }}>
         <div className="field">
           <label className="label" htmlFor="phone">
-            Mobile number
+            mobile number
           </label>
           <input
             id="phone"
@@ -116,13 +116,13 @@ export default function LoginPage() {
 
         {!challengeId ? (
           <button className="btn btn-primary" onClick={requestOtp} disabled={busy !== null}>
-            {busy === "otp" ? "Sending…" : "Send me a code"}
+            {busy === "otp" ? "sending…" : "send me a code"}
           </button>
         ) : (
           <>
             <div className="field">
               <label className="label" htmlFor="code">
-                6-digit code
+                your 6-digit code
               </label>
               <input
                 id="code"
@@ -136,7 +136,7 @@ export default function LoginPage() {
             </div>
             {devCode && (
               <div className="panel" style={{ marginBottom: 16 }}>
-                <span className="small muted">Verification code: </span>
+                <span className="small muted">your code: </span>
                 <strong className="code">{devCode}</strong>
               </div>
             )}
@@ -146,10 +146,10 @@ export default function LoginPage() {
                 onClick={verifyOtp}
                 disabled={busy !== null || code.length !== 6}
               >
-                {busy === "verify" ? "Verifying…" : "Verify and sign in"}
+                {busy === "verify" ? "checking…" : "verify + sign in"}
               </button>
               <button className="btn" onClick={requestOtp} disabled={busy !== null}>
-                Resend
+                resend
               </button>
             </div>
           </>
@@ -157,7 +157,7 @@ export default function LoginPage() {
 
         <div className="divider" />
         <button className="btn" onClick={passkeySignIn} disabled={busy !== null}>
-          {busy === "passkey" ? "Waiting for your device…" : "Use a passkey instead"}
+          {busy === "passkey" ? "waiting for your device…" : "use a passkey instead"}
         </button>
 
         {error && (

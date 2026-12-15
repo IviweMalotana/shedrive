@@ -17,7 +17,7 @@ test("releasing escrow requires a step-up, then succeeds", async ({ page }) => {
   await login(page, "0820000005");
   await page.goto("/deals/deal_polo");
   await settle(page);
-  const advance = page.getByRole("button", { name: /Advance to funds released/i });
+  const advance = page.getByRole("button", { name: "release the funds" });
   await expect(advance).toBeEnabled();
   await advance.click();
 
@@ -25,8 +25,8 @@ test("releasing escrow requires a step-up, then succeeds", async ({ page }) => {
   await completeStepUp(page);
 
   await expect(page).toHaveURL(/\/deals\/deal_polo/);
-  await page.getByRole("button", { name: /Advance to funds released/i }).click();
-  await expect(page.getByText("FUNDS RELEASED").first()).toBeVisible();
+  await page.getByRole("button", { name: "release the funds" }).click();
+  await expect(page.getByText(/funds released/i).first()).toBeVisible();
 });
 
 test("uploads a document, scans and encrypts it, and serves it back", async ({ page }) => {
@@ -39,8 +39,8 @@ test("uploads a document, scans and encrypts it, and serves it back", async ({ p
     mimeType: "application/pdf",
     buffer: Buffer.from("%PDF-1.7\nSheDrive e2e document\n"),
   });
-  await page.getByRole("button", { name: "Upload document" }).click();
-  await expect(page.getByText("Uploaded, encrypted and queued for review.")).toBeVisible();
+  await page.getByRole("button", { name: "upload document" }).click();
+  await expect(page.getByText("uploaded · encrypted · in the review queue")).toBeVisible();
 
   const link = page.locator('a[href^="/api/documents/"]').last();
   await expect(link).toBeVisible();
@@ -68,13 +68,13 @@ test("registers a passkey, then signs in with it", async ({ page }) => {
     },
   })) as { authenticatorId: string };
 
-  await page.getByRole("button", { name: "Add a passkey" }).click();
-  await expect(page.getByText("Passkey added.")).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "add a passkey" }).click();
+  await expect(page.getByText(/passkey added/i)).toBeVisible({ timeout: 20_000 });
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/login/);
   await settle(page);
-  await page.getByLabel("Mobile number").fill("0820000001");
+  await page.getByLabel("mobile number").fill("0820000001");
   await page.getByRole("button", { name: "Use a passkey instead" }).click();
   await page.waitForURL((url) => url.pathname === "/", { timeout: 20_000 });
   await expect(page.getByText("Thandi", { exact: true })).toBeVisible();
@@ -89,16 +89,16 @@ test("an admin review decision requires a step-up, then saves", async ({ page })
   await expect(page.getByRole("heading", { name: "Review queue" })).toBeVisible();
 
   const reason = "Blocked in E2E review";
-  const note = page.getByPlaceholder("Reason (required, recorded in the audit log)").first();
+  const note = page.getByPlaceholder("reason (required · goes in the audit log)").first();
   await note.fill(reason);
-  await page.getByRole("button", { name: "Block", exact: true }).first().click();
+  await page.getByRole("button", { name: "block", exact: true }).first().click();
   await expect(page).toHaveURL(/\/step-up/);
 
   await completeStepUp(page);
   await expect(page).toHaveURL(/\/admin\/review/);
 
-  const noteAgain = page.getByPlaceholder("Reason (required, recorded in the audit log)").first();
+  const noteAgain = page.getByPlaceholder("reason (required · goes in the audit log)").first();
   await noteAgain.fill(reason);
-  await page.getByRole("button", { name: "Block", exact: true }).first().click();
-  await expect(page.getByText(`Last decision by usr_admin: ${reason}`).first()).toBeVisible();
+  await page.getByRole("button", { name: "block", exact: true }).first().click();
+  await expect(page.getByText(`last call by usr_admin: ${reason}`).first()).toBeVisible();
 });

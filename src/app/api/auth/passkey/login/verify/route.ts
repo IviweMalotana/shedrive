@@ -14,10 +14,10 @@ const schema = z.object({
 
 export async function POST(request: Request) {
   if (!assertOrigin(request)) {
-    return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
+    return NextResponse.json({ error: "invalid origin" }, { status: 403 });
   }
   const parsed = schema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: "that request didn't work" }, { status: 400 });
 
   try {
     const { userId } = await finishAuthentication(
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     const repo = await getRepo();
     const db = await repo.loadAll();
     const user = db.users.find((u) => u.id === userId && u.status === "ACTIVE");
-    if (!user) return NextResponse.json({ error: "Sign-in failed" }, { status: 401 });
+    if (!user) return NextResponse.json({ error: "sign-in didn't work" }, { status: 401 });
 
     const created = await createSession(user.id, "PASSKEY", {
       ip: clientIp(request),
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
     return response;
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Sign-in failed" },
+      { error: error instanceof Error ? error.message : "sign-in didn't work" },
       { status: 401 },
     );
   }

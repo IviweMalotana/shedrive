@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { csrfHeaders } from "@/lib/csrf";
+import { NEXT_ACTION_LABELS } from "@/domain/deal";
+import type { DealState } from "@/domain/types";
 
 export function DealActions({
   dealId,
@@ -17,6 +19,10 @@ export function DealActions({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const label = nextState
+    ? (NEXT_ACTION_LABELS[nextState as DealState] ?? "next step")
+    : "all done";
+
   async function advance() {
     if (!nextState) return;
     setLoading(true);
@@ -25,7 +31,7 @@ export function DealActions({
       const res = await fetch(`/api/deals/${dealId}/transition`, {
         method: "POST",
         headers: { "content-type": "application/json", ...csrfHeaders() },
-        body: JSON.stringify({ to: nextState, note: "Advanced from deal room" }),
+        body: JSON.stringify({ to: nextState, note: "moved from the deal room" }),
       });
       const data = await res.json();
       if (res.status === 401) {
@@ -37,12 +43,14 @@ export function DealActions({
         return;
       }
       if (!res.ok) {
-        setError(`${data.message ?? "Blocked"}${data.missing?.length ? `: ${data.missing.join(", ")}` : ""}`);
+        setError(
+          `not yet${data.missing?.length ? ` · ${data.missing.join(" · ")}` : ` · ${data.message ?? "try again"}`}`,
+        );
         return;
       }
       router.refresh();
     } catch {
-      setError("Network error");
+      setError("network hiccup · try again");
     } finally {
       setLoading(false);
     }
@@ -51,11 +59,11 @@ export function DealActions({
   return (
     <div className="stack">
       <button className="btn btn-primary" onClick={advance} disabled={loading || !nextState || blocked}>
-        {loading ? "Working…" : nextState ? `Advance to ${nextState.replaceAll("_", " ").toLowerCase()}` : "Deal complete"}
+        {loading ? "one sec…" : label}
       </button>
       {blocked && (
         <p className="small" style={{ color: "var(--warn)", margin: 0 }}>
-          This step is blocked until the requirements above are satisfied.
+          not yet · tick the items above first
         </p>
       )}
       {error && (

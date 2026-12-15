@@ -105,7 +105,7 @@ test("escrow funding is refused until the inspection gate passes", () => {
   assert.equal(res.ok, false);
   if (!res.ok) {
     assert.equal(res.code, "GATE_FAILED");
-    assert.ok(res.missing?.includes("Independent inspection passed"));
+    assert.ok(res.missing?.includes("inspection passed"));
   }
 });
 
@@ -118,7 +118,7 @@ test("funds cannot be released before ownership transfer is lodged", () => {
   assert.equal(res.ok, false);
   if (!res.ok) {
     assert.equal(res.code, "GATE_FAILED");
-    assert.ok(res.missing?.includes("Change of ownership lodged"));
+    assert.ok(res.missing?.includes("ownership transfer lodged"));
   }
 });
 
@@ -129,7 +129,7 @@ test("funds cannot be released while a dispute is open", () => {
     gate: { ...fullGate, deal: { ...fullGate.deal, disputeOpen: true } },
   });
   assert.equal(res.ok, false);
-  if (!res.ok) assert.ok(res.missing?.includes("No open dispute"));
+  if (!res.ok) assert.ok(res.missing?.includes("no open dispute"));
 });
 
 test("a funded deal cannot be cancelled by a party, only an admin", () => {

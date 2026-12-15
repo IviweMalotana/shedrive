@@ -4,7 +4,7 @@ import { getRepo } from "@/server/repo";
 import { verifyAuditChain } from "@/server/audit";
 import { requireAdmin } from "@/server/auth/guard";
 
-export const metadata = { title: "Trust & Safety queue" };
+export const metadata = { title: "trust & safety queue" };
 
 export default async function AdminReviewPage() {
   await requireAdmin("/admin/review");
@@ -14,18 +14,17 @@ export default async function AdminReviewPage() {
 
   return (
     <div className="container section">
-      <p className="eyebrow">Internal · Trust &amp; Safety</p>
+      <p className="eyebrow">internal · trust &amp; safety</p>
       <div className="between" style={{ marginBottom: 8 }}>
-        <h1 style={{ fontSize: "2.2rem" }}>Review queue</h1>
+        <h1 style={{ fontSize: "2.2rem" }}>review queue</h1>
         <span className={chainOk ? "pill pill-ok" : "pill pill-danger"}>
-          Audit chain {chainOk ? "intact" : "broken"}
+          audit chain {chainOk ? "intact" : "broken"}
         </span>
       </div>
       <p className="muted" style={{ maxWidth: 640 }}>
-        Every item here fired at least one risk rule. Allowing an item requires a written reason;
-        the before/after decision is appended to the hash-chained audit log. Hard blocks cannot be
-        overridden by score — only by an explicit, logged human decision and, where relevant, a
-        fresh document.
+        every item here tripped at least one rule · allowing needs a reason · the before + after
+        goes in the audit log · hard blocks can&apos;t be waved through by score, only by a logged
+        human decision and, where needed, fresh documents
       </p>
 
       <div className="stack" style={{ marginTop: 26 }}>
@@ -43,9 +42,9 @@ export default async function AdminReviewPage() {
                           : "pill pill-ok"
                     }
                   >
-                    {risk.decision} · score {risk.score}
+                    {risk.decision.toLowerCase()} · score {risk.score}
                   </span>
-                  <span className="pill">{risk.subjectType}</span>
+                  <span className="pill">{risk.subjectType.toLowerCase()}</span>
                   <span className="code">{risk.subjectId}</span>
                 </div>
                 <h3 style={{ fontSize: "1.15rem", marginTop: 10 }}>
@@ -65,10 +64,10 @@ export default async function AdminReviewPage() {
             <table className="table">
               <thead>
                 <tr>
-                  <th>Rule</th>
-                  <th>Category</th>
-                  <th>Signal</th>
-                  <th>Weight</th>
+                  <th>rule</th>
+                  <th>category</th>
+                  <th>signal</th>
+                  <th>weight</th>
                 </tr>
               </thead>
               <tbody>
@@ -76,7 +75,7 @@ export default async function AdminReviewPage() {
                   <tr key={s.ruleId}>
                     <td>
                       <strong>{s.ruleId}</strong>
-                      {s.hardBlock && <span className="pill pill-danger" style={{ marginLeft: 8 }}>Hard block</span>}
+                      {s.hardBlock && <span className="pill pill-danger" style={{ marginLeft: 8 }}>hard block</span>}
                     </td>
                     <td>{s.category}</td>
                     <td>
@@ -90,7 +89,7 @@ export default async function AdminReviewPage() {
                 {risk.signals.length === 0 && (
                   <tr>
                     <td colSpan={4} className="muted">
-                      No signals. This item was queued manually.
+                      no signals · queued by hand
                     </td>
                   </tr>
                 )}
@@ -99,7 +98,7 @@ export default async function AdminReviewPage() {
 
             {risk.reviewNote && (
               <p className="small muted" style={{ marginTop: 12, marginBottom: 0 }}>
-                Last decision by {risk.decidedBy}: {risk.reviewNote}
+                last call by {risk.decidedBy}: {risk.reviewNote}
               </p>
             )}
           </div>
@@ -107,7 +106,7 @@ export default async function AdminReviewPage() {
 
         {queue.length === 0 && (
           <div className="panel">
-            <p style={{ margin: 0 }}>Queue is clear.</p>
+            <p style={{ margin: 0 }}>queue&apos;s clear ✨</p>
           </div>
         )}
       </div>
