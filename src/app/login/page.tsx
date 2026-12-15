@@ -96,7 +96,7 @@ export default function LoginPage() {
       <p className="eyebrow">Members only</p>
       <h1 style={{ fontSize: "2.4rem" }}>Sign in</h1>
       <p className="muted">
-        One-time code to your phone · or a passkey · no passwords
+        one-time code to your phone · or a passkey · no passwords
       </p>
 
       <div className="card" style={{ padding: 26, marginTop: 24 }}>
@@ -166,7 +166,7 @@ export default function LoginPage() {
       </div>
 
       <p className="small muted" style={{ marginTop: 16 }}>
-        Never share your one-time code · SheDrive will never ask for it by phone, email or
+        never share your one-time code · SheDrive will never ask for it by phone, email or
         WhatsApp
       </p>
     </div>

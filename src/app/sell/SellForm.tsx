@@ -75,7 +75,7 @@ export default function SellPage() {
       <div className="narrow section">
         <p className="eyebrow">Listing submitted</p>
         <h1 style={{ fontSize: "2.2rem" }}>
-          {blocked ? "We cannot list this car yet." : "Your car is in the queue."}
+          {blocked ? "we can't list this car yet" : "your car is in the queue"}
         </h1>
         <p className="muted">
           Status: <strong>{result.listing.status}</strong>. Reference{" "}
@@ -134,11 +134,11 @@ export default function SellPage() {
 
   return (
     <div className="narrow section">
-      <p className="eyebrow">Sell your car</p>
-      <h1 style={{ fontSize: "2.4rem" }}>Tell us about the car.</h1>
+      <p className="eyebrow">sell your car</p>
+      <h1 style={{ fontSize: "2.4rem" }}>tell us about the car</h1>
       <p className="muted">
-        We check the VIN against a vehicle-history provider the moment you submit. If something
-        does not match, you will see exactly what — no mystery rejections.
+        we check the vin against a vehicle-history provider the moment you submit · you&apos;ll see
+        exactly what&apos;s missing
       </p>
 
       <form onSubmit={submit} className="card" style={{ padding: 26, marginTop: 24 }}>
@@ -188,9 +188,8 @@ export default function SellPage() {
         </div>
 
         <div className="warning" style={{ marginBottom: 18 }}>
-          By submitting you consent to identity verification, a vehicle history check and POPIA
-          processing for the purpose of this sale. You can withdraw consent and close your account
-          at any time.
+          by submitting you consent to id verification · vehicle history check · popia processing
+          for this sale
         </div>
 
         {error && <p style={{ color: "var(--danger)" }}>{error}</p>}

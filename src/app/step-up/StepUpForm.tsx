@@ -94,9 +94,9 @@ export default function StepUpForm() {
   return (
     <div className="narrow section">
       <p className="eyebrow">Security check</p>
-      <h1 style={{ fontSize: "2.2rem" }}>Confirm it&apos;s you</h1>
+      <h1 style={{ fontSize: "2.2rem" }}>confirm it&apos;s you</h1>
       <p className="muted">
-        Releasing escrow, refunding or overriding a risk decision needs a fresh check · valid for
+        releasing escrow, refunding or overriding a risk decision needs a fresh check · valid for
         10 minutes
       </p>
 
@@ -145,7 +145,7 @@ export default function StepUpForm() {
           {busy === "passkey" ? "Waiting for your device…" : "Use a passkey"}
         </button>
         <p className="small muted" style={{ marginTop: 10, marginBottom: 0 }}>
-          Admins and attorneys with a passkey must use it for money actions.
+          admins + attorneys with a passkey use it for money actions
         </p>
       </div>
     </div>

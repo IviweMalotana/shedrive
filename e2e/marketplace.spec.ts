@@ -10,7 +10,7 @@ test("homepage has the marketplace structure and featured cars", async ({ page }
 
   await expect(page.getByRole("heading", { name: "Find your next car" })).toBeVisible();
   await expect(page.locator(".hero-tag")).toHaveText("Women-only car marketplace");
-  await expect(page.getByRole("button", { name: "Search cars" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "lemme search" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Featured cars" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "How SheDrive works" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Why buy with SheDrive" })).toBeVisible();
@@ -26,7 +26,7 @@ test("hero search filters by make and maximum price", async ({ page }) => {
   await page.goto("/");
   await page.getByPlaceholder("e.g. BMW, Ranger").fill("mercedes");
   await page.locator('select[name="max"]').selectOption("300000");
-  await page.getByRole("button", { name: "Search cars" }).click();
+  await page.getByRole("button", { name: "lemme search" }).click();
 
   await expect(page).toHaveURL(/\/browse\?make=mercedes&max=300000/);
   await expect(page.getByText("1 of 4 cars")).toBeVisible();
@@ -47,7 +47,7 @@ test("browse quick filters narrow by province", async ({ page }) => {
 
 test("an empty search shows a reset path and clears back to all cars", async ({ page }) => {
   await page.goto("/browse?make=toyota");
-  await expect(page.getByRole("heading", { name: "No cars match your search" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "no cars match that" })).toBeVisible();
 
   await page.getByRole("link", { name: "View all cars" }).click();
   await expect(page).toHaveURL(/\/browse$/);

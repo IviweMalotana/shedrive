@@ -42,15 +42,15 @@ export default async function BrowsePage({
 
   return (
     <div className="container section">
-      <p className="eyebrow">Verified inventory</p>
+      <p className="eyebrow">shop cars</p>
       <div className="between" style={{ marginBottom: 8 }}>
-        <h1 style={{ fontSize: "2.6rem" }}>Used cars for sale</h1>
+        <h1 style={{ fontSize: "2.6rem" }}>used cars for sale</h1>
         <span className="muted small">
           {filtered ? `${listings.length} of ${all.length} cars` : `${all.length} cars available`}
         </span>
       </div>
       <p className="muted" style={{ maxWidth: 640 }}>
-        Identity-checked sellers · History-checked cars · Independently inspected
+        identity-checked sellers · history-checked cars · independently inspected
       </p>
 
       <form className="search-bar" action="/browse" method="get" style={{ marginTop: 24 }}>
@@ -78,7 +78,7 @@ export default async function BrowsePage({
           </select>
         </label>
         <button className="btn btn-primary" type="submit">
-          Search
+          lemme search
         </button>
       </form>
 
@@ -103,9 +103,9 @@ export default async function BrowsePage({
 
       {listings.length === 0 && (
         <div className="panel" style={{ textAlign: "center", padding: 40 }}>
-          <h2 style={{ fontSize: "1.5rem", marginBottom: 8 }}>No cars match your search</h2>
+          <h2 style={{ fontSize: "1.5rem", marginBottom: 8 }}>no cars match that</h2>
           <p className="muted" style={{ marginBottom: 18 }}>
-            Try a different make, price or province
+            tragic! let&apos;s fix that
           </p>
           <Link href="/browse" className="btn btn-sm">
             View all cars
