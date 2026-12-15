@@ -79,6 +79,8 @@ export function checkGate(gate: Gate, ctx: GateContext): GateResult {
         !ctx.vehicle?.encumbrance || ctx.vehicle?.settlementLetterVerified,
         "Finance settled or verified settlement letter",
       );
+      require(ctx.vehicle?.inspectionPassed, "Independent inspection passed");
+      require(ctx.vehicle?.roadworthy, "Valid roadworthy certificate");
       require(ctx.risk?.decision !== "BLOCK", "Risk assessment not blocked");
       break;
     }

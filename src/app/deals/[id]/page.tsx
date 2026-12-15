@@ -139,7 +139,11 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
                 <li key={doc.id}>
                   <span className="tick">•</span>
                   <span>
-                    <a href={`/api/documents/${doc.id}/download`}>{doc.type}</a>{" "}
+                    {doc.encryption ? (
+                      <a href={`/api/documents/${doc.id}/download`}>{doc.type}</a>
+                    ) : (
+                      <strong>{doc.type}</strong>
+                    )}{" "}
                     <span className="small muted">
                       {doc.status} · scan {doc.scanStatus ?? "unknown"}
                       {doc.sizeBytes ? ` · ${Math.round(doc.sizeBytes / 1024)} KB` : ""}
