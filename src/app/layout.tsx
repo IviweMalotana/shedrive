@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import "@fontsource-variable/fraunces/full.css";
-import "@fontsource-variable/fraunces/full-italic.css";
-import "@fontsource-variable/archivo/index.css";
 import "./globals.css";
 import { Nav } from "@/components/Nav";
 import { getSessionUser } from "@/server/session";

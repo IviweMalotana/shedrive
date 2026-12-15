@@ -1,7 +1,39 @@
 /* ---------------------------------------------------------------------------
    SheDrive — retro automotive editorial
-   Warm paper, espresso ink, burnt rust, hard offset shadows and Fraunces.
+   Warm paper, espresso ink, burnt rust, hard offset shadows and Yeezy TStar.
    --------------------------------------------------------------------------- */
+
+@font-face {
+  font-family: "Yeezy TStar";
+  src: url("/fonts/yeezy/yeezy-tstar-light.woff") format("woff");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Yeezy TStar";
+  src: url("/fonts/yeezy/yeezy-tstar-regular.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Yeezy TStar";
+  src: url("/fonts/yeezy/yeezy-tstar-bold.woff") format("woff");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Yeezy TStar";
+  src: url("/fonts/yeezy/yeezy-tstar-heavy.woff") format("woff");
+  font-weight: 800 900;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
   --paper: #f2e7d3;
@@ -24,10 +56,9 @@
   --shadow-hard: 5px 5px 0 var(--ink);
   --shadow-hard-lg: 9px 9px 0 var(--ink);
   --shadow-soft: 0 18px 40px rgba(43, 26, 16, 0.12);
-  --font-display: "Fraunces Variable", "Fraunces", "Iowan Old Style", Georgia, serif;
-  --font-body: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, -apple-system,
-    "Segoe UI", sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-display: "Yeezy TStar", "Arial Black", "Helvetica Neue", sans-serif;
+  --font-body: "Yeezy TStar", "Arial Black", "Helvetica Neue", sans-serif;
+  --font-mono: "Yeezy TStar", ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
 
 * {
@@ -76,9 +107,8 @@ h3,
 h4 {
   font-family: var(--font-display);
   font-weight: 700;
-  font-variation-settings: "SOFT" 50, "WONK" 1, "opsz" 120;
-  line-height: 1.04;
-  letter-spacing: -0.018em;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
   margin: 0;
 }
 
@@ -123,11 +153,10 @@ p {
 }
 
 .display {
-  font-size: clamp(2.6rem, 5.6vw, 4.6rem);
+  font-size: clamp(2.2rem, 5vw, 4rem);
   font-weight: 800;
   line-height: 0.98;
-  letter-spacing: -0.032em;
-  font-variation-settings: "SOFT" 60, "WONK" 1, "opsz" 144;
+  letter-spacing: -0.015em;
 }
 
 .muted {
@@ -169,10 +198,10 @@ p {
   align-items: center;
   gap: 11px;
   font-family: var(--font-display);
-  font-size: 1.55rem;
+  font-size: 1.35rem;
   font-weight: 800;
-  font-style: italic;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
 }
 
 .brand-mark {
@@ -738,9 +767,8 @@ p {
 }
 
 .hero h1 em {
-  font-style: italic;
+  font-style: normal;
   color: var(--rust);
-  font-variation-settings: "SOFT" 80, "WONK" 1, "opsz" 144;
 }
 
 .hero-poster {
@@ -897,7 +925,7 @@ p {
 /* --- Retro flourishes --------------------------------------------------- */
 
 .section h2 {
-  font-variation-settings: "SOFT" 55, "WONK" 1, "opsz" 120;
+  letter-spacing: -0.01em;
 }
 
 .step-number {
