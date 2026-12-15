@@ -50,8 +50,7 @@ export default async function BrowsePage({
         </span>
       </div>
       <p className="muted" style={{ maxWidth: 640 }}>
-        Every car on SheDrive is identity-checked, history-checked and independently inspected
-        before it is listed.
+        Identity-checked sellers · History-checked cars · Independently inspected
       </p>
 
       <form className="search-bar" action="/browse" method="get" style={{ marginTop: 24 }}>
@@ -106,7 +105,7 @@ export default async function BrowsePage({
         <div className="panel" style={{ textAlign: "center", padding: 40 }}>
           <h2 style={{ fontSize: "1.5rem", marginBottom: 8 }}>No cars match your search</h2>
           <p className="muted" style={{ marginBottom: 18 }}>
-            Try a different make, price or province.
+            Try a different make, price or province
           </p>
           <Link href="/browse" className="btn btn-sm">
             View all cars

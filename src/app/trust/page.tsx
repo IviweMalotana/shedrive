@@ -55,12 +55,10 @@ export default function TrustPage() {
         <div className="narrow" style={{ paddingTop: 40 }}>
           <p className="eyebrow">Trust &amp; safety</p>
           <h1 className="display" style={{ fontSize: "2.8rem" }}>
-            Trust is a pipeline, not a badge.
+            How every car gets verified
           </h1>
           <p className="muted" style={{ fontSize: "1.05rem" }}>
-            A blue tick is easy to fake. What is hard to fake is a chain of independent checks,
-            each one producing evidence, each one recorded. That is what a listing has to survive
-            before it goes live.
+            Independent checks · Evidence on file · Recorded for every listing
           </p>
         </div>
       </section>

@@ -3,14 +3,18 @@ import { expect, test } from "@playwright/test";
 test("homepage has the marketplace structure and featured cars", async ({ page }) => {
   await page.goto("/");
 
-  await expect(
-    page.getByRole("heading", { name: /Find a car you can trust/i }),
-  ).toBeVisible();
+  // The car comes first: the hero image sits above the headline in the DOM.
+  const imgTop = await page.locator(".hero-stage img").evaluate((el) => el.getBoundingClientRect().top);
+  const headingTop = await page.locator(".hero-overlay h1").evaluate((el) => el.getBoundingClientRect().top);
+  expect(imgTop).toBeLessThan(headingTop);
+
+  await expect(page.getByRole("heading", { name: "Find your next car" })).toBeVisible();
+  await expect(page.locator(".hero-tag")).toHaveText("Women-only car marketplace");
   await expect(page.getByRole("button", { name: "Search cars" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Featured cars" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "How SheDrive works" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Why buy with SheDrive" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Sell your car with confidence" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ready to sell your car?" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Start your listing" })).toBeVisible();
 
   // No leftover filler copy from the previous design.

@@ -96,8 +96,8 @@ export default function StepUpForm() {
       <p className="eyebrow">Security check</p>
       <h1 style={{ fontSize: "2.2rem" }}>Confirm it&apos;s you</h1>
       <p className="muted">
-        Moving money — releasing escrow, refunding, or overriding a risk decision — needs a fresh
-        check. This grant lasts ten minutes.
+        Releasing escrow, refunding or overriding a risk decision needs a fresh check · valid for
+        10 minutes
       </p>
 
       <div className="card" style={{ padding: 26, marginTop: 24 }}>

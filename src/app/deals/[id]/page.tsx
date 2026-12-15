@@ -176,8 +176,8 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
             </h3>
             <p className="small" style={{ marginTop: 8 }}>
               {deal.paymentRoute === "BANK_FINANCE"
-                ? "The bank settles any existing finance and pays the balance to the seller once ownership is lodged."
-                : "SheDrive never holds client money. The purchase price sits in an independent law firm's trust account and is released only when the mandate's conditions are met."}
+                ? "Bank settles existing finance · balance paid to seller on transfer"
+                : "SheDrive never holds client money · Funds sit in an independent law firm's trust account · Released when the mandate conditions are met"}
             </p>
             {escrowMatter && (
               <>

@@ -28,11 +28,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   <span className="brand-mark">S</span> SheDrive
                 </div>
                 <p className="small">
-                  SheDrive is a women-only car marketplace. We verify sellers and vehicles and
-                  coordinate the sale; ownership passes directly from seller to buyer. Cash deals
-                  are secured through an independent attorney&apos;s trust account, and financed
-                  deals are paid by a partner bank on transfer. SheDrive does not lend money or
-                  give financial advice.
+                  Women-only car marketplace
+                  <br />
+                  Verified sellers · Inspected cars · Trust-account payments
+                  <br />
+                  SheDrive does not lend money or give financial advice
                 </p>
               </div>
               <div className="row" style={{ gap: 28 }}>
